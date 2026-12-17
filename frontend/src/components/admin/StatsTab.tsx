@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 export default function StatsTab() {
   const { data, isLoading, isError } = useQuery({ queryKey: ["admin", "stats"], queryFn: () => apiGet<Stats>("/admin/stats") });
   if (isLoading) return <div className="h-64 animate-pulse rounded-xl bg-card" />;
-  if (isError || !data) return <p className="text-slate-400">Nie udało się wczytać statystyk.</p>;
+  if (isError || !data) return <p className="text-muted-foreground">Nie udało się wczytać statystyk.</p>;
   const cards = [
     { label: "Przychód netto (bez anulowanych)", value: formatPLN(data.revenue), tid: "admin-stats-revenue" },
     { label: "Zamówienia", value: String(data.total_orders), tid: "admin-stats-orders" },
@@ -21,35 +21,35 @@ export default function StatsTab() {
     <div className="space-y-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((c, i) => (
-          <motion.div key={c.tid} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="rounded-xl border border-slate-800 bg-card p-5">
-            <p className="text-sm text-slate-400">{c.label}</p>
+          <motion.div key={c.tid} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }} className="rounded-xl border border-border bg-card p-5">
+            <p className="text-sm text-muted-foreground">{c.label}</p>
             <p className="mt-2 font-heading text-3xl font-bold" data-testid={c.tid}>{c.value}</p>
           </motion.div>
         ))}
       </div>
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <div className="rounded-xl border border-slate-800 bg-card p-5">
+        <div className="rounded-xl border border-border bg-card p-5">
           <p className="mb-4 font-heading font-semibold">Przychód netto: ostatnie 14 dni</p>
           <div className="h-64" data-testid="admin-stats-chart">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={daily}>
                 <defs>
                   <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#2563EB" stopOpacity={0.5} />
-                    <stop offset="100%" stopColor="#2563EB" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#1E5B47" stopOpacity={0.5} />
+                    <stop offset="100%" stopColor="#1E5B47" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="#1E293B" vertical={false} />
-                <XAxis dataKey="label" stroke="#64748B" fontSize={12} />
-                <YAxis stroke="#64748B" fontSize={12} />
-                <Tooltip contentStyle={{ background: "#131C31", border: "1px solid #1E293B", borderRadius: 8 }} formatter={(value: number) => formatPLN(value)} />
-                <Area type="monotone" dataKey="revenue" name="Przychód" stroke="#38BDF8" fill="url(#rev)" strokeWidth={2} />
+                <CartesianGrid stroke="#D6DBD0" vertical={false} />
+                <XAxis dataKey="label" stroke="#56625C" fontSize={12} />
+                <YAxis stroke="#56625C" fontSize={12} />
+                <Tooltip contentStyle={{ background: "#FFFFFF", border: "1px solid #D6DBD0", color: "#14201C", borderRadius: 8 }} formatter={(value: number) => formatPLN(value)} />
+                <Area type="monotone" dataKey="revenue" name="Przychód" stroke="#1E5B47" fill="url(#rev)" strokeWidth={2} />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
         <div className="space-y-6">
-          <div className="rounded-xl border border-slate-800 bg-card p-5">
+          <div className="rounded-xl border border-border bg-card p-5">
             <p className="mb-3 font-heading font-semibold">Statusy zamówień</p>
             <div className="space-y-2" data-testid="admin-stats-by-status">
               {(Object.keys(ORDER_STATUS_LABELS) as OrderStatus[]).map((s) => (
@@ -60,14 +60,14 @@ export default function StatsTab() {
               ))}
             </div>
           </div>
-          <div className="rounded-xl border border-slate-800 bg-card p-5">
+          <div className="rounded-xl border border-border bg-card p-5">
             <p className="mb-3 font-heading font-semibold">Popularność pakietów</p>
-            {Object.keys(data.by_package).length === 0 && <p className="text-sm text-slate-500">Brak danych</p>}
+            {Object.keys(data.by_package).length === 0 && <p className="text-sm text-muted-foreground">Brak danych</p>}
             {Object.entries(data.by_package).map(([name, n]) => (
               <div key={name} className="flex justify-between py-1 text-sm"><span>{name}</span><span className="font-mono">{n}</span></div>
             ))}
-            <p className="mt-3 border-t border-slate-800 pt-3 text-sm text-slate-400">Śr. wartość zamówienia: <span className="text-white">{formatPLN(data.avg_order)}</span></p>
-            <p className="text-sm text-slate-400">Zrealizowane: <span className="text-white">{formatPLN(data.completed_revenue)}</span></p>
+            <p className="mt-3 border-t border-border pt-3 text-sm text-muted-foreground">Śr. wartość zamówienia: <span className="text-foreground">{formatPLN(data.avg_order)}</span></p>
+            <p className="text-sm text-muted-foreground">Zrealizowane: <span className="text-foreground">{formatPLN(data.completed_revenue)}</span></p>
           </div>
         </div>
       </div>

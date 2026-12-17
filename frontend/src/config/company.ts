@@ -6,8 +6,8 @@ export const PLACEHOLDER = "⬛";
 export const isPlaceholder = (v: string) => v.trim() === "" || v.startsWith(PLACEHOLDER);
 
 export const COMPANY = {
-  brand: "Furomat",
-  /** Full business name exactly as in CEIDG/KRS, e.g. "Jan Kowalski Furomat" or "Furomat sp. z o.o." */
+  brand: "Po Twojej Stronie",
+  /** Full business name exactly as in CEIDG/KRS, e.g. "Jan Kowalski Po Twojej Stronie" or "Po Twojej Stronie sp. z o.o." */
   legalName: "⬛ UZUPEŁNIJ: pełna firma przedsiębiorcy",
   /** Street, number, postcode, city */
   address: "⬛ UZUPEŁNIJ: adres siedziby / miejsca wykonywania działalności",
@@ -15,7 +15,7 @@ export const COMPANY = {
   regon: "⬛ UZUPEŁNIJ: REGON",
   /** e.g. "Centralna Ewidencja i Informacja o Działalności Gospodarczej (CEIDG)" or "KRS nr 0000…, Sąd Rejonowy …" */
   registry: "⬛ UZUPEŁNIJ: rejestr i numer wpisu (CEIDG albo KRS + sąd)",
-  email: "⬛ UZUPEŁNIJ: e-mail w domenie firmy (np. kontakt@furomat.pl)",
+  email: "⬛ UZUPEŁNIJ: e-mail w domenie firmy (np. kontakt@potwojejstronie.pl)",
   phone: "⬛ UZUPEŁNIJ: telefon",
   /** Address for complaints and withdrawal forms if different from `address`; leave "" if the same */
   complaintsAddress: "",

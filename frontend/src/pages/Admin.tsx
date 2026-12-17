@@ -23,7 +23,7 @@ function AdminContent() {
   if (isLoading) return <div className="h-64 animate-pulse rounded-xl bg-card" />;
   if (!data || !isAdmin)
     return (
-      <div className="rounded-xl border border-slate-800 bg-card p-8" data-testid="admin-forbidden">
+      <div className="rounded-xl border border-border bg-card p-8" data-testid="admin-forbidden">
         <p className="text-lg">Brak dostępu. Ten panel jest dostępny tylko dla administratorów.</p>
       </div>
     );
@@ -48,7 +48,6 @@ export default function Admin() {
     <div className="min-h-screen">
       <SiteHeader />
       <div className="mx-auto max-w-7xl px-4 py-10 lg:px-8">
-        <p className="font-mono text-xs uppercase tracking-[0.25em] text-sky-400">Command center</p>
         <h1 className="mb-8 mt-2 text-4xl font-bold">Panel admina</h1>
         <Show when="signed-in"><AdminContent /></Show>
         <Show when="signed-out"><Navigate to="/sign-in" replace /></Show>

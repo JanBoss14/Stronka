@@ -10,13 +10,12 @@ export default function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
       <SiteHeader />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 lg:grid-cols-2 lg:py-20">
         <div className="hidden flex-col justify-center lg:flex">
-          <p className="font-mono text-xs uppercase tracking-[0.25em] text-sky-400">Konto klienta</p>
           <h1 className="mt-4 text-5xl font-bold leading-tight">
             {mode === "sign-in" ? "Witaj ponownie." : "Twoja microstrona zaczyna się tutaj."}
           </h1>
-          <ul className="mt-8 space-y-3 text-slate-300">
+          <ul className="mt-8 space-y-3 text-foreground/85">
             {PERKS.map((p) => (
-              <li key={p} className="flex items-center gap-3"><CheckCircle2 className="size-5 text-emerald-400" />{p}</li>
+              <li key={p} className="flex items-center gap-3"><CheckCircle2 className="size-5 text-success" />{p}</li>
             ))}
           </ul>
         </div>

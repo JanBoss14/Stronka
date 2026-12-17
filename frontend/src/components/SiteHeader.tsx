@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Show, UserButton } from "@clerk/react";
-import { motion } from "motion/react";
-import { Menu, Smartphone } from "lucide-react";
+import { Menu } from "lucide-react";
+import Logo from "@/components/Logo";
 import { buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useMe } from "@/hooks/useMe";
@@ -10,8 +10,8 @@ import { cn } from "@/lib/utils";
 
 const linkCls = ({ isActive }: { isActive: boolean }) =>
   cn(
-    "text-sm transition-colors duration-200 hover:text-white",
-    isActive ? "text-white" : "text-slate-400",
+    "text-sm transition-colors duration-200 hover:text-foreground",
+    isActive ? "text-foreground" : "text-muted-foreground",
   );
 
 const SECTIONS = [
@@ -23,13 +23,13 @@ const SECTIONS = [
 function MobileMenu({ isAdmin }: { isAdmin: boolean }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
-  const item = "block rounded-md px-3 py-2.5 text-base text-slate-200 hover:bg-slate-800";
+  const item = "block rounded-md px-3 py-2.5 text-base text-foreground hover:bg-muted";
   return (
     <>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="grid size-9 place-items-center rounded-md text-slate-300 hover:bg-slate-800 md:hidden"
+        className="grid size-9 place-items-center rounded-md text-foreground/85 hover:bg-muted md:hidden"
         aria-label="Otwórz menu"
         data-testid="nav-mobile-open"
       >
@@ -50,9 +50,9 @@ function MobileMenu({ isAdmin }: { isAdmin: boolean }) {
               <Link to="/sign-in" onClick={close} className={item}>Zaloguj się</Link>
               <Link to="/sign-up" onClick={close} className={item}>Załóż konto</Link>
             </Show>
-            <div className="mt-4 border-t border-slate-800 pt-4">
-              <Link to="/regulamin" onClick={close} className={cn(item, "text-sm text-slate-400")}>Regulamin</Link>
-              <Link to="/polityka-prywatnosci" onClick={close} className={cn(item, "text-sm text-slate-400")}>Polityka prywatności</Link>
+            <div className="mt-4 border-t border-border pt-4">
+              <Link to="/regulamin" onClick={close} className={cn(item, "text-sm text-muted-foreground")}>Regulamin</Link>
+              <Link to="/polityka-prywatnosci" onClick={close} className={cn(item, "text-sm text-muted-foreground")}>Polityka prywatności</Link>
             </div>
           </nav>
         </SheetContent>
@@ -64,22 +64,14 @@ function MobileMenu({ isAdmin }: { isAdmin: boolean }) {
 export default function SiteHeader() {
   const { isAdmin } = useMe();
   return (
-    <motion.header
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ type: "spring", damping: 25, stiffness: 300 }}
-      className="sticky top-0 z-40 border-b border-slate-800/80 bg-[#090D16]/80 shadow-lg backdrop-blur-xl"
-    >
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 lg:px-8">
-        <Link to="/" data-testid="nav-logo" className="group flex items-center gap-2 font-heading text-lg font-bold">
-          <span className="grid size-8 place-items-center rounded-md bg-primary transition-transform duration-300 group-hover:rotate-12">
-            <Smartphone className="size-4" />
-          </span>
-          furomat<span className="text-sky-400">.</span>
+    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
+      <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center gap-6 px-4 lg:px-8">
+        <Link to="/" data-testid="nav-logo" aria-label="Po Twojej Stronie — strona główna" className="rounded-md">
+          <Logo />
         </Link>
         <nav className="hidden items-center gap-6 md:flex">
           {SECTIONS.map((s) => (
-            <a key={s.href} href={s.href} data-testid={s.tid} className="text-sm text-slate-400 transition-colors hover:text-white">{s.label}</a>
+            <a key={s.href} href={s.href} data-testid={s.tid} className="text-sm text-muted-foreground transition-colors hover:text-foreground">{s.label}</a>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-3">
@@ -99,6 +91,6 @@ export default function SiteHeader() {
           <MobileMenu isAdmin={isAdmin} />
         </div>
       </div>
-    </motion.header>
+    </header>
   );
 }

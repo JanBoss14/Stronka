@@ -1,16 +1,28 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/jetbrains-mono";
-@import "@fontsource-variable/space-grotesk";
-@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/bricolage-grotesque/standard.css";
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+  Po Twojej Stronie — tokens
+  papier  #F4F5EF  page background (cool, slightly green paper — not cream)
+  karta   #FFFFFF  surfaces
+  atrament #14201C text
+  butelka #1E5B47  primary: buttons, links, logo page
+  limonka #D4F05C  highlight: logo companion dot, "popular", focus
+  linia   #D6DBD0  rules and borders
+*/
 @theme inline {
-    --font-heading: 'Space Grotesk Variable', sans-serif;
-    --font-sans: 'Plus Jakarta Sans Variable', sans-serif;
-    --font-mono: 'JetBrains Mono Variable', monospace;
+    --font-heading: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Bricolage Grotesque Variable', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --color-lime: var(--lime);
+    --color-lime-foreground: var(--lime-foreground);
+    --color-ink: var(--foreground);
+    --color-paper: var(--background);
+    --color-success: var(--success);
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -49,106 +61,106 @@
     --radius-2xl: calc(var(--radius) * 1.8);
     --radius-3xl: calc(var(--radius) * 2.2);
     --radius-4xl: calc(var(--radius) * 2.6);
-    --animate-float: float 6s ease-in-out infinite;
-    --animate-marquee: marquee 28s linear infinite;
-    --animate-glow: glow 3.5s ease-in-out infinite;
 }
 
-@keyframes float {
-    0%, 100% { transform: translateY(0) rotate(-2deg); }
-    50% { transform: translateY(-14px) rotate(1deg); }
-}
-@keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-}
-@keyframes glow {
-    0%, 100% { box-shadow: 0 0 0 1px rgba(37,99,235,.55), 0 0 32px -6px rgba(37,99,235,.45); }
-    50% { box-shadow: 0 0 0 1px rgba(56,189,248,.8), 0 0 48px -4px rgba(56,189,248,.45); }
-}
-
-:root, .dark {
-    --background: #090D16;
-    --foreground: #F8FAFC;
-    --card: #0F172A;
-    --card-foreground: #F8FAFC;
-    --popover: #131C31;
-    --popover-foreground: #F8FAFC;
-    --primary: #2563EB;
+:root {
+    --background: #F4F5EF;
+    --foreground: #14201C;
+    --card: #FFFFFF;
+    --card-foreground: #14201C;
+    --popover: #FFFFFF;
+    --popover-foreground: #14201C;
+    --primary: #1E5B47;
     --primary-foreground: #FFFFFF;
-    --secondary: #1E293B;
-    --secondary-foreground: #F8FAFC;
-    --muted: #131C31;
-    --muted-foreground: #94A3B8;
-    --accent: #1E293B;
-    --accent-foreground: #F8FAFC;
-    --destructive: #F87171;
-    --border: #1E293B;
-    --input: #26334D;
-    --ring: #3B82F6;
-    --chart-1: #2563EB;
-    --chart-2: #38BDF8;
-    --chart-3: #34D399;
-    --chart-4: #FBBF24;
-    --chart-5: #F87171;
-    --radius: 0.5rem;
-    --sidebar: #0F172A;
-    --sidebar-foreground: #F8FAFC;
-    --sidebar-primary: #2563EB;
+    --secondary: #E7EBE1;
+    --secondary-foreground: #14201C;
+    --muted: #ECEFE6;
+    --muted-foreground: #56625C;
+    --accent: #E7EBE1;
+    --accent-foreground: #14201C;
+    --destructive: #B4362B;
+    --success: #1E7A4F;
+    --lime: #D4F05C;
+    --lime-foreground: #14201C;
+    --border: #D6DBD0;
+    --input: #C9D0C3;
+    --ring: #1E5B47;
+    --chart-1: #1E5B47;
+    --chart-2: #8DB33A;
+    --chart-3: #D4F05C;
+    --chart-4: #C98A1C;
+    --chart-5: #B4362B;
+    --radius: 0.75rem;
+    --sidebar: #FFFFFF;
+    --sidebar-foreground: #14201C;
+    --sidebar-primary: #1E5B47;
     --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: #1E293B;
-    --sidebar-accent-foreground: #F8FAFC;
-    --sidebar-border: #1E293B;
-    --sidebar-ring: #3B82F6;
+    --sidebar-accent: #E7EBE1;
+    --sidebar-accent-foreground: #14201C;
+    --sidebar-border: #D6DBD0;
+    --sidebar-ring: #1E5B47;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
+  }
   body {
-    @apply bg-background text-foreground;
-    }
+    @apply bg-background text-foreground antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
   html {
     @apply font-sans;
-    }
+    font-optical-sizing: auto;
+  }
   h1, h2, h3, h4 {
     font-family: var(--font-heading);
-    letter-spacing: -0.02em;
+    font-stretch: 85%;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    text-wrap: balance;
   }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--lime); color: var(--lime-foreground); }
+  :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 }
 
-.bg-grid {
-  background-image:
-    linear-gradient(rgba(148,163,184,.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148,163,184,.07) 1px, transparent 1px);
-  background-size: 48px 48px;
+/* The NFC card in the hero gets the page's one piece of ambient motion: a slow tilt. */
+@keyframes tap {
+    0%, 70%, 100% { transform: translate(0, 0) rotate(-8deg); }
+    80% { transform: translate(-18px, -6px) rotate(-4deg); }
+    88% { transform: translate(-18px, -6px) rotate(-4deg); }
 }
-.hero-glow {
-  background: radial-gradient(ellipse at 30% 0%, rgba(37,99,235,0.28) 0%, rgba(9,13,22,0) 60%);
+.animate-tap { animation: tap 6s ease-in-out infinite; }
+@keyframes ping-once {
+    0%, 75% { opacity: 0; transform: scale(.6); }
+    82% { opacity: .9; }
+    95%, 100% { opacity: 0; transform: scale(1.6); }
 }
-* { scrollbar-width: thin; scrollbar-color: #26334D transparent; }
+.animate-nfc-ping { animation: ping-once 6s ease-out infinite; }
+
+* { scrollbar-width: thin; scrollbar-color: #C9D0C3 transparent; }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-float, .animate-marquee, .animate-glow { animation: none; }
+  .animate-tap, .animate-nfc-ping { animation: none; }
 }
 
 /* Legal documents rendered from src/content/*.md */
-.legal-doc { color: #cbd5e1; line-height: 1.7; font-size: 0.95rem; }
-.legal-doc h1 { font-family: var(--font-heading); font-size: 2.25rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; line-height: 1.15; }
-.legal-doc h2 { font-family: var(--font-heading); font-size: 1.35rem; font-weight: 600; color: #fff; margin: 2.25rem 0 0.75rem; }
+.legal-doc { color: #2B3833; line-height: 1.7; font-size: 1rem; max-width: 68ch; }
+.legal-doc h1 { font-size: 2.5rem; font-weight: 750; color: var(--foreground); margin-bottom: 0.5rem; }
+.legal-doc h2 { font-size: 1.4rem; font-weight: 650; color: var(--foreground); margin: 2.5rem 0 0.75rem; }
 .legal-doc p { margin: 0.6rem 0; }
 .legal-doc ol { list-style: decimal; padding-left: 1.4rem; margin: 0.5rem 0; }
 .legal-doc ol ol { list-style: lower-alpha; }
 .legal-doc ul { list-style: disc; padding-left: 1.4rem; margin: 0.5rem 0; }
 .legal-doc li { margin: 0.35rem 0; }
-.legal-doc strong { color: #f8fafc; }
-.legal-doc a { color: #38bdf8; text-decoration: underline; }
-.legal-doc table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.85rem; display: block; overflow-x: auto; }
-.legal-doc th, .legal-doc td { border: 1px solid #1e293b; padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
-.legal-doc th { background: #131c31; color: #fff; }
+.legal-doc strong { color: var(--foreground); font-weight: 650; }
+.legal-doc a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.legal-doc table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; display: block; overflow-x: auto; }
+.legal-doc th, .legal-doc td { border: 1px solid var(--border); padding: 0.5rem 0.6rem; text-align: left; vertical-align: top; }
+.legal-doc th { background: var(--muted); }
 @media print {
   html, body { background: #fff !important; }
-  .legal-doc, .legal-doc h1, .legal-doc h2, .legal-doc strong, .legal-doc th { color: #000 !important; background: none !important; }
-  .legal-doc a { color: #000; }
+  .legal-doc { max-width: none; }
 }

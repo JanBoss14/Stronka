@@ -1,4 +1,4 @@
-# Furomat — microstrony i wizytówki mobilne
+# Po Twojej Stronie — microstrony i wizytówki mobilne (dawniej: Furomat)
 
 Sklep z pakietami microstron / wizytówek NFC (Start, Biznes, Premium), z kontem klienta
 (Clerk), zamówieniami (przelew / pobranie), formularzem zapytań i panelem admina.

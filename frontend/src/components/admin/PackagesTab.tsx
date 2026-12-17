@@ -65,15 +65,15 @@ function PackageDialog({ initial, onClose }: { initial: Package | null | "new"; 
           }}
         >
           <div className="flex items-center gap-4">
-            <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-700 bg-[#131C31]">
-              {preview ? <img src={preview} alt="" className="size-full object-cover" data-testid="admin-package-image-preview" /> : <ImagePlus className="size-6 text-slate-500" />}
+            <div className="grid size-24 shrink-0 place-items-center overflow-hidden rounded-lg border border-border bg-muted">
+              {preview ? <img src={preview} alt="" className="size-full object-cover" data-testid="admin-package-image-preview" /> : <ImagePlus className="size-6 text-muted-foreground" />}
             </div>
             <div>
               <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} data-testid="admin-package-image-input" />
               <Button type="button" variant="outline" disabled={uploading} onClick={() => fileRef.current?.click()} data-testid="admin-package-image-upload">
                 <ImagePlus className="size-4" /> {uploading ? "Przesyłanie…" : "Prześlij zdjęcie"}
               </Button>
-              <p className="mt-1 text-xs text-slate-500">JPG, PNG, WEBP · max 8 MB</p>
+              <p className="mt-1 text-xs text-muted-foreground">JPG, PNG, WEBP · max 8 MB</p>
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -115,20 +115,20 @@ export default function PackagesTab() {
     <div className="space-y-4">
       <Button onClick={() => setEditing("new")} data-testid="admin-package-add"><Plus className="size-4" /> Dodaj pakiet</Button>
       {isLoading && <div className="h-40 animate-pulse rounded-xl bg-card" />}
-      {isError && <p className="text-slate-400">Nie udało się wczytać pakietów.</p>}
+      {isError && <p className="text-muted-foreground">Nie udało się wczytać pakietów.</p>}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-testid="admin-packages-list">
         {data?.map((p) => (
-          <div key={p.id} className="overflow-hidden rounded-xl border border-slate-800 bg-card" data-testid={`admin-package-${p.id}`}>
-            {packageImage(p) ? <img src={packageImage(p)} alt={p.name} className="h-32 w-full object-cover" /> : <div className="h-32 bg-[#131C31]" />}
+          <div key={p.id} className="overflow-hidden rounded-xl border border-border bg-card" data-testid={`admin-package-${p.id}`}>
+            {packageImage(p) ? <img src={packageImage(p)} alt={p.name} className="h-32 w-full object-cover" /> : <div className="h-32 bg-muted" />}
             <div className="p-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="font-heading text-lg font-semibold">{p.name}</p>
-                  <p className="text-xs text-slate-400">{p.subtitle}</p>
+                  <p className="text-xs text-muted-foreground">{p.subtitle}</p>
                 </div>
                 <p className="font-mono">{formatPLN(p.price)}</p>
               </div>
-              <p className="mt-2 text-xs text-slate-500">{p.active ? "Widoczny" : "Ukryty"}{p.is_popular ? " · Wyróżniony" : ""}</p>
+              <p className="mt-2 text-xs text-muted-foreground">{p.active ? "Widoczny" : "Ukryty"}{p.is_popular ? " · Wyróżniony" : ""}</p>
               <div className="mt-3 flex gap-2">
                 <Button size="sm" variant="outline" onClick={() => setEditing(p)} data-testid={`admin-package-edit-${p.id}`}><Pencil className="size-3.5" /> Edytuj</Button>
                 <Button size="sm" variant="destructive" onClick={() => confirm(`Usunąć ${p.name}?`) && del.mutate(p.id)} data-testid={`admin-package-delete-${p.id}`}><Trash2 className="size-3.5" /></Button>

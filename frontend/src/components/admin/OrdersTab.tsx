@@ -48,7 +48,7 @@ export default function OrdersTab() {
           </SelectContent>
         </Select>
       </div>
-      <div className="rounded-xl border border-slate-800 bg-card" data-testid="admin-orders-table">
+      <div className="rounded-xl border border-border bg-card" data-testid="admin-orders-table">
         <Table>
           <TableHeader>
             <TableRow>
@@ -57,13 +57,13 @@ export default function OrdersTab() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {isLoading && <TableRow><TableCell colSpan={7} className="text-slate-400">Wczytywanie…</TableCell></TableRow>}
-            {isError && <TableRow><TableCell colSpan={7} className="text-slate-400">Nie udało się wczytać zamówień.</TableCell></TableRow>}
-            {!isLoading && !isError && rows.length === 0 && <TableRow><TableCell colSpan={7} className="text-slate-400" data-testid="admin-orders-empty">Brak zamówień.</TableCell></TableRow>}
+            {isLoading && <TableRow><TableCell colSpan={7} className="text-muted-foreground">Wczytywanie…</TableCell></TableRow>}
+            {isError && <TableRow><TableCell colSpan={7} className="text-muted-foreground">Nie udało się wczytać zamówień.</TableCell></TableRow>}
+            {!isLoading && !isError && rows.length === 0 && <TableRow><TableCell colSpan={7} className="text-muted-foreground" data-testid="admin-orders-empty">Brak zamówień.</TableCell></TableRow>}
             {rows.map((o) => (
               <TableRow key={o.id} className="cursor-pointer" onClick={() => setOpen(o)} data-testid={`admin-order-row-${o.number}`}>
-                <TableCell className="font-mono text-sky-300">{o.number}</TableCell>
-                <TableCell><p>{o.company_name}</p><p className="text-xs text-slate-400">{o.email}</p></TableCell>
+                <TableCell className="font-mono text-primary">{o.number}</TableCell>
+                <TableCell><p>{o.company_name}</p><p className="text-xs text-muted-foreground">{o.email}</p></TableCell>
                 <TableCell>{o.package_name}</TableCell>
                 <TableCell className="text-xs">{PAYMENT_LABELS[o.payment_method]}</TableCell>
                 <TableCell className="font-mono">{formatPLN(o.price)}</TableCell>
@@ -94,9 +94,9 @@ export default function OrdersTab() {
                   ["Kontakt", open.contact_name], ["E-mail", open.email], ["Telefon", open.phone], ["Adres", open.address || "—"],
                   ["Płatność", PAYMENT_LABELS[open.payment_method]], ["Regulamin (wersja)", open.terms_version ?? "brak danych"], ["Żądanie wcześniejszej realizacji", open.early_performance_request === undefined ? "brak danych" : open.early_performance_request ? "TAK" : "NIE (start po 14 dniach)"], ["Status", ORDER_STATUS_LABELS[open.status]], ["Data", formatDate(open.created_at)],
                 ].map(([k, v]) => (
-                  <div key={k} className="flex justify-between gap-4 border-b border-slate-800 pb-2"><span className="text-slate-400">{k}</span><span className="text-right">{v}</span></div>
+                  <div key={k} className="flex justify-between gap-4 border-b border-border pb-2"><span className="text-muted-foreground">{k}</span><span className="text-right">{v}</span></div>
                 ))}
-                <div><p className="text-slate-400">Brief</p><p className="mt-1 whitespace-pre-wrap rounded-md bg-[#131C31] p-3">{open.brief || "—"}</p></div>
+                <div><p className="text-muted-foreground">Brief</p><p className="mt-1 whitespace-pre-wrap rounded-md bg-muted p-3">{open.brief || "—"}</p></div>
               </div>
             </>
           )}

@@ -10,8 +10,8 @@ import regulamin from "@/content/regulamin.md?raw";
 import polityka from "@/content/polityka-prywatnosci.md?raw";
 
 const DOCS = {
-  regulamin: { source: regulamin, file: "regulamin-furomat" },
-  "polityka-prywatnosci": { source: polityka, file: "polityka-prywatnosci-furomat" },
+  regulamin: { source: regulamin, file: "regulamin-po-twojej-stronie" },
+  "polityka-prywatnosci": { source: polityka, file: "polityka-prywatnosci-po-twojej-stronie" },
 } as const;
 
 export type LegalDoc = keyof typeof DOCS;
@@ -52,7 +52,7 @@ export default function LegalPage({ doc }: { doc: LegalDoc }) {
       <div className="print:hidden"><SiteHeader /></div>
       <main className="mx-auto max-w-3xl px-4 py-12">
         {incomplete && (
-          <p className="mb-6 flex gap-2 rounded-lg border border-yellow-600/50 bg-yellow-900/30 p-4 text-sm text-yellow-100 print:hidden" data-testid="legal-incomplete">
+          <p className="mb-6 flex gap-2 rounded-lg border border-lime bg-lime/30 p-4 text-sm text-foreground print:hidden" data-testid="legal-incomplete">
             <TriangleAlert className="mt-0.5 size-4 shrink-0" />
             Dokument zawiera niewypełnione dane (⬛). Uzupełnij je w src/config/company.ts przed publikacją.
           </p>

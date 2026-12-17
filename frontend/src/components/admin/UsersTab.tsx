@@ -20,12 +20,12 @@ export default function UsersTab() {
     onError: (e) => toast.error(e instanceof ApiError && e.status === 409 ? "Musi zostać przynajmniej jeden admin" : "Nie udało się zmienić roli"),
   });
   return (
-    <div className="rounded-xl border border-slate-800 bg-card" data-testid="admin-users-table">
+    <div className="rounded-xl border border-border bg-card" data-testid="admin-users-table">
       <Table>
         <TableHeader><TableRow><TableHead>Użytkownik</TableHead><TableHead>E-mail</TableHead><TableHead>Rola</TableHead></TableRow></TableHeader>
         <TableBody>
-          {isLoading && <TableRow><TableCell colSpan={3} className="text-slate-400">Wczytywanie…</TableCell></TableRow>}
-          {isError && <TableRow><TableCell colSpan={3} className="text-slate-400">Nie udało się wczytać użytkowników.</TableCell></TableRow>}
+          {isLoading && <TableRow><TableCell colSpan={3} className="text-muted-foreground">Wczytywanie…</TableCell></TableRow>}
+          {isError && <TableRow><TableCell colSpan={3} className="text-muted-foreground">Nie udało się wczytać użytkowników.</TableCell></TableRow>}
           {data?.users.map((u) => (
             <TableRow key={u.user_id} data-testid={`admin-user-row-${u.user_id}`}>
               <TableCell>{u.name || "—"}</TableCell>

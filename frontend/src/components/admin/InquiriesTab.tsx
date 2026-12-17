@@ -22,17 +22,17 @@ export default function InquiriesTab() {
     onError: () => toast.error("Nie udało się zmienić statusu"),
   });
   if (isLoading) return <div className="h-40 animate-pulse rounded-xl bg-card" />;
-  if (isError) return <p className="text-slate-400">Nie udało się wczytać zapytań.</p>;
-  if (!data?.length) return <p className="rounded-xl border border-dashed border-slate-700 p-10 text-center text-slate-400" data-testid="admin-inquiries-empty">Brak zapytań.</p>;
+  if (isError) return <p className="text-muted-foreground">Nie udało się wczytać zapytań.</p>;
+  if (!data?.length) return <p className="rounded-xl border border-dashed border-border p-10 text-center text-muted-foreground" data-testid="admin-inquiries-empty">Brak zapytań.</p>;
   return (
     <div className="grid gap-4 md:grid-cols-2" data-testid="admin-inquiries-list">
       {data.map((q, i) => (
         <motion.div key={q.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.03 }}
-          className={cn("rounded-xl border bg-card p-5", q.status === "nowe" ? "border-blue-600/60" : "border-slate-800")} data-testid={`admin-inquiry-${q.id}`}>
+          className={cn("rounded-xl border bg-card p-5", q.status === "nowe" ? "border-primary/60" : "border-border")} data-testid={`admin-inquiry-${q.id}`}>
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="font-heading text-lg font-semibold">{q.name}</p>
-              <p className="text-xs text-slate-400">{formatDate(q.created_at)}</p>
+              <p className="text-xs text-muted-foreground">{formatDate(q.created_at)}</p>
             </div>
             <Select value={q.status} onValueChange={(v: string) => m.mutate({ id: q.id, status: v as InquiryStatus })}>
               <SelectTrigger size="sm" className="w-36" data-testid={`admin-inquiry-status-${q.id}`}>
@@ -43,10 +43,10 @@ export default function InquiriesTab() {
               </SelectContent>
             </Select>
           </div>
-          <p className="mt-3 whitespace-pre-wrap text-sm text-slate-300">{q.message}</p>
+          <p className="mt-3 whitespace-pre-wrap text-sm text-foreground/85">{q.message}</p>
           <div className="mt-4 flex flex-wrap gap-4 text-sm">
-            <a href={`mailto:${q.email}`} className="flex items-center gap-1.5 text-sky-400 hover:underline"><Mail className="size-4" />{q.email}</a>
-            {q.phone && <a href={`tel:${q.phone}`} className="flex items-center gap-1.5 text-sky-400 hover:underline"><Phone className="size-4" />{q.phone}</a>}
+            <a href={`mailto:${q.email}`} className="flex items-center gap-1.5 text-primary hover:underline"><Mail className="size-4" />{q.email}</a>
+            {q.phone && <a href={`tel:${q.phone}`} className="flex items-center gap-1.5 text-primary hover:underline"><Phone className="size-4" />{q.phone}</a>}
           </div>
         </motion.div>
       ))}
