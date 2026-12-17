@@ -48,7 +48,7 @@ export default function Admin() {
     <div className="min-h-screen">
       <SiteHeader />
       <div className="mx-auto max-w-7xl px-4 py-10 lg:px-8">
-        <h1 className="mb-8 mt-2 text-4xl font-bold">Panel admina</h1>
+        <h1 className="mb-8 mt-2 text-3xl font-semibold">Panel admina</h1>
         <Show when="signed-in"><AdminContent /></Show>
         <Show when="signed-out"><Navigate to="/sign-in" replace /></Show>
       </div>

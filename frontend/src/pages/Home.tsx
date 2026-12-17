@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { motion } from "motion/react";
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { toast } from "sonner";
-import { Check, QrCode, Nfc, Phone, Mail, MapPin, Zap, Palette } from "lucide-react";
-import { LogoMark } from "@/components/Logo";
+import { Check, QrCode, Nfc, Phone, Mail, MapPin, Star, Instagram, CalendarCheck } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { LogoMark } from "@/components/Logo";
 import { COMPANY, HERO_STATS, PRICING, SERVICE } from "@/config/company";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,97 +17,110 @@ import { formatPLN, grossOf, netNote } from "@/lib/format";
 import type { Inquiry, InquiryIn, Package } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-const spring = { type: "spring" as const, damping: 25, stiffness: 300 };
-const DEMO_TABS = [
-  { id: "vcard", label: "Wizytówka" },
-  { id: "menu", label: "Menu" },
-  { id: "links", label: "Linki" },
-];
+/* ---------- product screens (what the client's customer sees) ---------- */
 
-function PhoneMockup() {
-  const [tab, setTab] = useState("vcard");
+function ScreenVCard() {
   return (
-    <div className="relative mx-auto w-[272px]">
-      <div className="relative rounded-[2.6rem] bg-ink p-2.5 shadow-[0_30px_60px_-30px_rgba(20,32,28,0.55)]">
-        <div className="absolute left-1/2 top-4 z-10 h-5 w-20 -translate-x-1/2 rounded-full bg-ink" />
-        <div className="h-[480px] overflow-hidden rounded-[2.1rem] bg-paper px-5 pb-5 pt-11">
-          <div className="-mx-1 mb-5 flex gap-1 rounded-full bg-muted p-1" role="tablist" aria-label="Przykładowe strony" data-testid="hero-demo-tabs">
-            {DEMO_TABS.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === t.id}
-                onClick={() => setTab(t.id)}
-                data-testid={`hero-demo-tab-${t.id}`}
-                className={cn(
-                  "relative flex-1 rounded-full px-1 py-1.5 text-[0.7rem] font-semibold transition-colors",
-                  tab === t.id ? "text-primary-foreground" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {tab === t.id && <motion.span layoutId="demo-pill" transition={spring} className="absolute inset-0 rounded-full bg-primary" />}
-                <span className="relative">{t.label}</span>
-              </button>
-            ))}
-          </div>
-          <motion.div key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={spring}>
-            {tab === "vcard" && (
-              <div className="text-center">
-                <div className="mx-auto grid size-20 place-items-center rounded-full bg-lime font-heading text-2xl font-bold text-ink">AK</div>
-                <p className="mt-3 font-heading text-lg font-bold">Anna Kowalska</p>
-                <p className="text-xs text-muted-foreground">Architektka wnętrz, Kraków</p>
-                <div className="mt-5 space-y-2 text-left text-sm">
-                  {[[Phone, "+48 600 100 200"], [Mail, "anna@studio.pl"], [MapPin, "ul. Floriańska 12"]].map(([Icon, t], i) => {
-                    const I = Icon as typeof Phone;
-                    return (
-                      <div key={i} className="flex items-center gap-3 rounded-lg bg-card px-3 py-2.5 ring-1 ring-border">
-                        <I className="size-4 text-primary" />{t as string}
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="mt-4 rounded-lg bg-primary py-2.5 text-sm font-semibold text-primary-foreground">Dodaj do kontaktów</div>
-              </div>
-            )}
-            {tab === "menu" && (
-              <div className="space-y-2 text-sm">
-                <p className="font-heading text-lg font-bold">Bistro Zielna</p>
-                <p className="pb-1 text-xs text-muted-foreground">Dziś do 22:00</p>
-                {[["Pierogi ruskie", "32 zł"], ["Żurek na zakwasie", "24 zł"], ["Sernik", "18 zł"], ["Lemoniada", "14 zł"]].map(([n, pr]) => (
-                  <div key={n} className="flex justify-between rounded-lg bg-card px-3 py-2.5 ring-1 ring-border">
-                    <span>{n}</span><span className="font-semibold tabular-nums text-primary">{pr}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-            {tab === "links" && (
-              <div className="space-y-2 text-center text-sm">
-                <QrCode className="mx-auto size-24 text-ink" />
-                {["Instagram", "Rezerwacja online", "Portfolio", "Opinie Google"].map((l) => (
-                  <div key={l} className="rounded-lg bg-card py-2.5 ring-1 ring-border">{l}</div>
-                ))}
-              </div>
-            )}
-          </motion.div>
-        </div>
+    <div className="text-center">
+      <div className="mx-auto grid size-16 place-items-center rounded-full bg-[#E9E2D3] font-heading text-lg font-semibold text-[#3B2F1C]">AK</div>
+      <p className="mt-3 font-heading text-[0.95rem] font-semibold text-[#111827]">Anna Kowalska</p>
+      <p className="text-[0.7rem] text-[#6B7280]">Architektka wnętrz, Kraków</p>
+      <div className="mt-4 space-y-1.5 text-left text-[0.75rem] text-[#111827]">
+        {([[Phone, "+48 600 100 200"], [Mail, "anna@studio.pl"], [MapPin, "ul. Floriańska 12"]] as const).map(([I, t]) => (
+          <div key={t} className="flex items-center gap-2.5 rounded-md bg-[#F3F4F6] px-3 py-2"><I className="size-3.5 text-[#6B7280]" />{t}</div>
+        ))}
       </div>
-      {/* NFC card leaning against the phone — the page's one ambient motion */}
-      <div className="absolute -bottom-16 -left-24 hidden sm:block" aria-hidden="true">
-        <span className="animate-nfc-ping absolute -right-3 -top-3 size-12 rounded-full border-2 border-lime" />
-        <div className="animate-tap flex h-[104px] w-[164px] flex-col justify-between rounded-xl bg-primary p-3.5 text-paper shadow-[0_18px_40px_-18px_rgba(20,32,28,0.6)]">
-          <div className="flex items-start justify-between">
-            <LogoMark className="size-7 [--color-primary:#14201C]" />
-            <Nfc className="size-5 text-lime" />
-          </div>
-          <div>
-            <p className="font-heading text-sm font-bold leading-tight">Anna Kowalska</p>
-            <p className="text-[0.65rem] text-paper/70">Przyłóż telefon</p>
-          </div>
-        </div>
+      <div className="mt-3 rounded-md bg-[#111827] py-2 text-[0.75rem] font-semibold text-white">Dodaj do kontaktów</div>
+    </div>
+  );
+}
+
+function ScreenMenu() {
+  return (
+    <div className="text-[0.75rem] text-[#1F2937]">
+      <div className="-mx-4 -mt-4 mb-3 bg-[#7C2D12] px-4 pb-3 pt-4 text-white">
+        <p className="font-heading text-[0.95rem] font-semibold">Bistro Zielna</p>
+        <p className="text-[0.65rem] opacity-80">Otwarte dziś do 22:00</p>
+      </div>
+      {[["Pierogi ruskie", "32 zł"], ["Żurek na zakwasie", "24 zł"], ["Schabowy z kapustą", "41 zł"], ["Sernik", "18 zł"], ["Lemoniada", "14 zł"]].map(([n, pr]) => (
+        <div key={n} className="flex justify-between border-b border-[#E5E7EB] py-2"><span>{n}</span><span className="font-semibold tabular-nums">{pr}</span></div>
+      ))}
+      <div className="mt-3 rounded-md bg-[#7C2D12] py-2 text-center font-semibold text-white">Zadzwoń i zamów</div>
+    </div>
+  );
+}
+
+function ScreenLinks() {
+  return (
+    <div className="text-center text-[0.75rem] text-[#0F172A]">
+      <div className="mx-auto size-14 rounded-full bg-[#DBEAFE]" />
+      <p className="mt-2 font-heading text-[0.9rem] font-semibold">Trener Marek</p>
+      <p className="text-[0.65rem] text-[#64748B]">Treningi personalne, Gdańsk</p>
+      <div className="mt-3 space-y-1.5">
+        {([[CalendarCheck, "Zarezerwuj trening"], [Instagram, "Instagram"], [Star, "Opinie Google"], [QrCode, "Pobierz kod QR"]] as const).map(([I, l]) => (
+          <div key={l} className="flex items-center justify-center gap-2 rounded-md border border-[#CBD5E1] py-2"><I className="size-3.5" />{l}</div>
+        ))}
       </div>
     </div>
   );
 }
+
+function PhoneFrame({ children, className }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div className={cn("w-[220px] rounded-[2rem] border border-white/10 bg-[#05070D] p-2 shadow-[0_40px_80px_-30px_rgba(0,0,0,0.8)]", className)}>
+      <div className="relative h-[430px] overflow-hidden rounded-[1.6rem] bg-white px-4 pb-4 pt-9">
+        <div className="absolute left-1/2 top-2.5 h-4 w-16 -translate-x-1/2 rounded-full bg-[#05070D]" />
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- hero: the metal NFC card, tilting under the pointer ---------- */
+
+function MetalCard() {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const mx = useMotionValue(0.5);
+  const my = useMotionValue(0.5);
+  const rx = useSpring(useTransform(my, [0, 1], [10, -10]), { stiffness: 150, damping: 18 });
+  const ry = useSpring(useTransform(mx, [0, 1], [-14, 14]), { stiffness: 150, damping: 18 });
+  const sheen = useTransform(mx, [0, 1], ["-40%", "40%"]);
+  const onMove = (e: React.PointerEvent) => {
+    if (reduce || !ref.current) return;
+    const r = ref.current.getBoundingClientRect();
+    mx.set((e.clientX - r.left) / r.width);
+    my.set((e.clientY - r.top) / r.height);
+  };
+  const reset = () => { mx.set(0.5); my.set(0.5); };
+  return (
+    <div ref={ref} onPointerMove={onMove} onPointerLeave={reset} className="relative mx-auto h-[460px] w-full max-w-[520px] [perspective:1200px]">
+      <PhoneFrame className="absolute right-2 top-0 rotate-[4deg] sm:right-6"><ScreenVCard /></PhoneFrame>
+      <motion.div
+        style={{ rotateX: rx, rotateY: ry }}
+        className="absolute bottom-2 left-0 w-[300px] sm:w-[340px] [transform-style:preserve-3d]"
+        aria-label="Metalowa wizytówka NFC"
+        role="img"
+      >
+        <div className="metal-brass relative aspect-[1.586] overflow-hidden rounded-2xl p-6 shadow-[0_50px_80px_-30px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.6)]">
+          <motion.div style={{ x: sheen }} className="metal-sheen pointer-events-none absolute inset-0" />
+          <div className="relative flex h-full flex-col justify-between">
+            <div className="flex items-start justify-between">
+              <LogoMark className="size-7 text-[#2A1C06] [--color-brass:#2A1C06]" />
+              <Nfc className="size-6 opacity-70" />
+            </div>
+            <div>
+              <p className="font-heading text-lg font-semibold tracking-[-0.02em]">Anna Kowalska</p>
+              <p className="text-xs opacity-70">Architektka wnętrz</p>
+            </div>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+/* ---------- packages ---------- */
 
 function PackageCard({ p }: { p: Package }) {
   const slug = p.name.toLowerCase().replace("pakiet ", "").replace(/\s+/g, "-");
@@ -115,38 +128,33 @@ function PackageCard({ p }: { p: Package }) {
     <article
       data-testid={`package-card-${slug}`}
       className={cn(
-        "relative flex flex-col overflow-hidden rounded-2xl bg-card",
-        p.is_popular ? "ring-2 ring-primary lg:-my-4" : "ring-1 ring-border",
+        "relative flex flex-col rounded-xl border bg-card p-7",
+        p.is_popular ? "border-brass/70 shadow-[0_0_0_1px_rgba(227,183,106,0.25),0_30px_60px_-30px_rgba(227,183,106,0.25)]" : "border-border",
       )}
     >
-      {p.is_popular && (
-        <p className="bg-lime px-6 py-2 text-sm font-semibold text-ink">{p.badge || "Najczęściej wybierany"}</p>
-      )}
-      <div className="flex flex-1 flex-col p-6">
-        <div className="flex items-baseline justify-between gap-3">
-          <h3 className="text-2xl font-bold">{p.name}</h3>
-          {!p.is_popular && p.badge && <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">{p.badge}</span>}
-        </div>
-        <p className="text-sm text-muted-foreground">{p.subtitle}</p>
-        <p className="mt-5 font-heading text-4xl font-bold tabular-nums tracking-tight" data-testid={`package-price-${slug}`}>
-          {formatPLN(grossOf(p.price))} <span className="text-sm font-normal tracking-normal text-muted-foreground">brutto</span>
-        </p>
-        <p className="mt-1 text-xs text-muted-foreground" data-testid={`package-price-net-${slug}`}>
-          {netNote(p.price)}, płatność jednorazowa
-        </p>
-        <ul className="mt-5 flex-1 space-y-2.5 border-t border-border pt-5 text-sm text-foreground/85">
-          {p.features.map((f) => (
-            <li key={f} className="flex gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-primary" />{f}</li>
-          ))}
-        </ul>
-        <Link
-          to={`/zamow/${p.id}`}
-          data-testid={`package-order-${slug}`}
-          className={cn(buttonVariants({ variant: p.is_popular ? "default" : "outline", size: "lg" }), "mt-6 w-full")}
-        >
-          Zamów {p.name.replace("Pakiet ", "")}
-        </Link>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h3 className="text-lg">{p.name}</h3>
+        {p.badge && (
+          <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-medium", p.is_popular ? "bg-brass text-brass-foreground" : "bg-muted text-muted-foreground")}>{p.badge}</span>
+        )}
       </div>
+      <p className="mt-1 text-sm text-muted-foreground">{p.subtitle}</p>
+      <p className="mt-7 font-heading text-[2.4rem] font-semibold leading-none tracking-[-0.04em] tabular-nums" data-testid={`package-price-${slug}`}>
+        {formatPLN(grossOf(p.price))} <span className="font-sans text-sm font-normal tracking-normal text-muted-foreground">brutto</span>
+      </p>
+      <p className="mt-2 text-xs text-muted-foreground" data-testid={`package-price-net-${slug}`}>{netNote(p.price)}, płatność jednorazowa</p>
+      <ul className="mt-7 flex-1 space-y-3 border-t border-border pt-6 text-sm text-foreground/85">
+        {p.features.map((f) => (
+          <li key={f} className="flex gap-3"><Check className="mt-0.5 size-4 shrink-0 text-brass" />{f}</li>
+        ))}
+      </ul>
+      <Link
+        to={`/zamow/${p.id}`}
+        data-testid={`package-order-${slug}`}
+        className={cn(buttonVariants({ variant: p.is_popular ? "default" : "outline", size: "lg" }), "mt-8 h-11 w-full")}
+      >
+        Zamów {p.name.replace("Pakiet ", "")}
+      </Link>
     </article>
   );
 }
@@ -170,7 +178,7 @@ function InquiryForm() {
         e.preventDefault();
         m.mutate(form);
       }}
-      className="grid gap-4 rounded-2xl bg-card p-6 ring-1 ring-border sm:grid-cols-2 sm:p-8"
+      className="grid gap-5 rounded-xl border border-border bg-card p-6 sm:grid-cols-2 sm:p-8"
       data-testid="inquiry-form"
     >
       <div className="space-y-2"><Label htmlFor="iq-name">Imię i nazwisko</Label><Input id="iq-name" required value={form.name} onChange={set("name")} data-testid="inquiry-name" /></div>
@@ -193,96 +201,108 @@ export default function Home() {
   return (
     <div className="min-h-screen overflow-x-hidden">
       <SiteHeader />
+
       {/* Hero */}
-      <section className="mx-auto grid max-w-7xl items-center gap-16 px-4 pb-20 pt-12 lg:grid-cols-[1.25fr_1fr] lg:px-8 lg:pb-28 lg:pt-20">
-        <div>
-          <h1 className="text-[clamp(2.75rem,7vw,5.75rem)] font-bold leading-[0.95]">
-            Strona, która jest po Twojej stronie.
-          </h1>
-          <p className="mt-7 max-w-[34rem] text-lg leading-relaxed text-foreground/80">
-            Mobilne wizytówki i microstrony dla małych firm: fryzjerów, bistro, trenerów, gabinetów.
-            Projekt, hosting i karta NFC w jednej, jednorazowej cenie.
-          </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <a href="#oferta" data-testid="hero-order-cta" className={buttonVariants({ size: "lg" })}>Zobacz pakiety i ceny</a>
-            <a href="#kontakt" data-testid="hero-contact-cta" className={buttonVariants({ size: "lg", variant: "outline" })}>Zadaj pytanie</a>
+      <section className="relative">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[640px] bg-[radial-gradient(60%_60%_at_75%_30%,rgba(227,183,106,0.10),transparent_70%)]" />
+        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-4 pb-24 pt-14 lg:grid-cols-[1.1fr_1fr] lg:px-8 lg:pb-32 lg:pt-24">
+          <div>
+            <h1 className="text-[clamp(2.3rem,5.4vw,4.4rem)] leading-[1.04]">
+              Twoja firma na jedno dotknięcie telefonu.
+            </h1>
+            <p className="mt-7 max-w-[34rem] text-lg leading-relaxed text-muted-foreground">
+              Projektujemy mobilne wizytówki i microstrony dla fryzjerów, restauracji, trenerów i gabinetów.
+              Klient przykłada telefon do karty NFC i ma Twoje dane, menu albo rezerwację.
+            </p>
+            <div className="mt-10 flex flex-wrap gap-3">
+              <a href="#oferta" data-testid="hero-order-cta" className={cn(buttonVariants({ size: "lg" }), "h-12 px-6 text-base")}>Wybierz pakiet</a>
+              <a href="#przyklady" data-testid="hero-contact-cta" className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-12 px-6 text-base")}>Zobacz przykłady</a>
+            </div>
+            <dl className="mt-14 grid max-w-lg grid-cols-3 gap-4 border-t sm:gap-6 border-border pt-6" data-testid="hero-stats">
+              {HERO_STATS.map((s) => (
+                <div key={s.label}>
+                  <dt className="font-heading text-base font-semibold text-foreground sm:text-xl">{s.value}</dt>
+                  <dd className="mt-1 text-sm text-muted-foreground">{s.label}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-foreground/80" data-testid="hero-stats">
-            {HERO_STATS.map((s) => (
-              <li key={s.label} className="flex items-center gap-2"><Check className="size-4 text-primary" /><span><strong className="font-semibold text-foreground">{s.value}</strong> {s.label}</span></li>
-            ))}
-          </ul>
+          <MetalCard />
         </div>
-        <PhoneMockup />
       </section>
 
-      <p className="border-y border-border bg-card px-4 py-4 text-center text-sm text-muted-foreground">
-        Robimy strony dla restauracji, salonów fryzjerskich, architektów, fotografów, trenerów, kancelarii i gabinetów.
-      </p>
+      {/* Examples */}
+      <section id="przyklady" className="scroll-mt-20 border-y border-border bg-card/50">
+        <div className="mx-auto max-w-7xl px-4 py-24 lg:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <h2 className="max-w-xl text-3xl sm:text-4xl">Każda branża dostaje własny projekt.</h2>
+            <p className="max-w-sm text-muted-foreground">Kolory, układ i treści robimy pod Twoją firmę. Tak wyglądają przykładowe strony na telefonie klienta.</p>
+          </div>
+          <div className="mt-14 flex snap-x gap-8 overflow-x-auto pb-4 lg:justify-between lg:overflow-visible">
+            {[
+              ["Wizytówka", "Architektka wnętrz", <ScreenVCard key="v" />],
+              ["Menu", "Bistro", <ScreenMenu key="m" />],
+              ["Linki i rezerwacje", "Trener personalny", <ScreenLinks key="l" />],
+            ].map(([t, who, screen]) => (
+              <figure key={t as string} className="shrink-0 snap-center">
+                <PhoneFrame>{screen}</PhoneFrame>
+                <figcaption className="mt-5"><p className="font-medium">{t}</p><p className="text-sm text-muted-foreground">{who}</p></figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
 
       {/* Packages */}
-      <section id="oferta" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-24 lg:px-8">
+      <section id="oferta" className="mx-auto max-w-7xl scroll-mt-20 px-4 py-28 lg:px-8">
         <div className="max-w-2xl">
-          <h2 className="text-4xl font-bold sm:text-5xl">Trzy pakiety, jedna płatność.</h2>
-          <p className="mt-4 text-lg text-foreground/80">Bez abonamentu przez pierwsze 12 miesięcy. Zapłacisz przelewem albo przy odbiorze karty.</p>
+          <h2 className="text-3xl sm:text-4xl">Pakiety</h2>
+          <p className="mt-4 text-lg text-muted-foreground">Płacisz raz. Hosting przez 12 miesięcy jest w cenie. Przelewem albo przy odbiorze karty.</p>
         </div>
         <div className="mt-14 grid items-stretch gap-6 lg:grid-cols-3" data-testid="packages-grid">
-          {isLoading && [0, 1, 2].map((i) => <div key={i} className="h-[420px] animate-pulse rounded-2xl bg-muted" />)}
+          {isLoading && [0, 1, 2].map((i) => <div key={i} className="h-[520px] animate-pulse rounded-xl bg-card" />)}
           {isError && <p className="text-muted-foreground" data-testid="packages-error">Nie udało się wczytać oferty. Odśwież stronę za chwilę albo napisz do nas.</p>}
           {!isError && packages?.map((p) => <PackageCard key={p.id} p={p} />)}
         </div>
       </section>
 
       {/* How it works */}
-      <section id="jak-to-dziala" className="scroll-mt-20 bg-muted">
-        <div className="mx-auto grid max-w-7xl gap-14 px-4 py-24 lg:grid-cols-[1fr_1.4fr] lg:px-8">
-          <div>
-            <h2 className="text-4xl font-bold sm:text-5xl">Jak to działa</h2>
-            <p className="mt-4 text-lg text-foreground/80">Cztery kroki od zamówienia do gotowej strony. Projekt zobaczysz i poprawisz przed publikacją.</p>
-            <div className="mt-10 grid gap-6 sm:grid-cols-3 lg:grid-cols-1">
-              {[[Zap, "Szybka na telefonie", "Lekki kod, który ładuje się w zasięgu jednej kreski."], [Nfc, "Karta NFC", "Klient przykłada telefon i ma Twoje dane w kontaktach."], [Palette, "W Twoich barwach", "Kolory, zdjęcia i teksty dopasowane do firmy."]].map(([Icon, t, d]) => {
-                const I = Icon as typeof Zap;
-                return (
-                  <div key={t as string} className="flex gap-3">
-                    <I className="mt-1 size-5 shrink-0 text-primary" />
-                    <div><p className="font-semibold">{t as string}</p><p className="text-sm text-muted-foreground">{d as string}</p></div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-          <ol className="space-y-4">
-            {[
-              ["Wybierasz pakiet", "i wypełniasz krótki brief o swojej firmie: co robisz, gdzie Cię znaleźć, jakie masz zdjęcia."],
-              ["Płacisz wygodnie", "przelewem (dane i proformę dostaniesz e-mailem) albo przy odbiorze karty NFC."],
-              ["Akceptujesz projekt", "Dostajesz link podglądu, zgłaszasz poprawki, a po akceptacji publikujemy stronę."],
-              ["Odbierasz stronę i kartę", "z kodem QR, a w wyższych pakietach także z wizytówką NFC."],
-            ].map(([t, d], i) => (
-              <li key={t} className="flex gap-5 rounded-2xl bg-card p-6 ring-1 ring-border">
-                <span className="font-heading text-4xl font-bold leading-none text-primary tabular-nums [font-stretch:75%]">{i + 1}</span>
-                <div><p className="font-heading text-xl font-bold">{t}</p><p className="mt-1 text-foreground/75">{d}</p></div>
-              </li>
-            ))}
-          </ol>
-        </div>
+      <section id="jak-to-dziala" className="mx-auto max-w-7xl scroll-mt-20 px-4 pb-28 lg:px-8">
+        <h2 className="text-3xl sm:text-4xl">Jak to działa</h2>
+        <ol className="mt-12 grid gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            ["Wybierasz pakiet", "i wypełniasz krótki brief: czym się zajmujesz, gdzie Cię znaleźć, jakie masz zdjęcia."],
+            ["Płacisz", "przelewem (dane i proformę dostaniesz e-mailem) albo przy odbiorze karty NFC."],
+            ["Akceptujesz projekt", "Dostajesz link podglądu, zgłaszasz poprawki, a po akceptacji publikujemy stronę."],
+            ["Odbierasz stronę i kartę", "z kodem QR, a w wyższych pakietach także z wizytówką NFC."],
+          ].map(([t, d], i) => (
+            <li key={t} className="bg-background p-7">
+              <span className="font-heading text-sm font-medium text-brass">Krok {i + 1}</span>
+              <p className="mt-4 font-heading text-base font-semibold">{t}</p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{d}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* Contact */}
-      <section id="kontakt" className="mx-auto grid max-w-7xl scroll-mt-20 gap-10 px-4 py-24 lg:grid-cols-[1fr_1.3fr] lg:px-8">
-        <div>
-          <h2 className="text-4xl font-bold sm:text-5xl">Masz pytanie albo nietypowy projekt?</h2>
-          <p className="mt-4 text-muted-foreground">Napisz, czego potrzebujesz. Odpowiemy z wyceną, do niczego nie zobowiązuje.</p>
-          <p className="mt-6 flex items-center gap-2 text-foreground/85"><Mail className="size-4 text-primary" /> <a href={`mailto:${COMPANY.email}`} className="hover:text-foreground">{COMPANY.email}</a></p>
-          <p className="mt-2 flex items-center gap-2 text-foreground/85"><Phone className="size-4 text-primary" /> <a href={`tel:${COMPANY.phone.replace(/\s/g, "")}`} className="hover:text-foreground">{COMPANY.phone}</a></p>
+      <section id="kontakt" className="border-t border-border bg-card/50">
+        <div className="mx-auto grid max-w-7xl scroll-mt-20 gap-12 px-4 py-24 lg:grid-cols-[1fr_1.3fr] lg:px-8">
+          <div>
+            <h2 className="text-3xl sm:text-4xl">Masz pytanie albo nietypowy projekt?</h2>
+            <p className="mt-5 text-muted-foreground">Napisz, czego potrzebujesz. Odpowiemy z wyceną, do niczego nie zobowiązuje.</p>
+            <p className="mt-8 flex items-center gap-3 text-foreground/85"><Mail className="size-4 text-brass" /> <a href={`mailto:${COMPANY.email}`} className="hover:text-brass">{COMPANY.email}</a></p>
+            <p className="mt-3 flex items-center gap-3 text-foreground/85"><Phone className="size-4 text-brass" /> <a href={`tel:${COMPANY.phone.replace(/\s/g, "")}`} className="hover:text-brass">{COMPANY.phone}</a></p>
+          </div>
+          <InquiryForm />
         </div>
-        <InquiryForm />
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pb-16 text-sm text-muted-foreground lg:px-8" data-testid="offer-terms">
+      <section className="mx-auto max-w-7xl px-4 py-10 text-sm text-muted-foreground lg:px-8" data-testid="offer-terms">
         <p>
           Ceny zawierają {PRICING.vatExempt ? "informację o zwolnieniu z VAT" : `${Math.round(PRICING.vatRate * 100)}% VAT`}. {PRICING.deliveryInfo}.
           Termin realizacji: {SERVICE.leadTime}. Hosting po 12 miesiącach: {SERVICE.hostingAfterFreePeriod}.
-          Szczegóły w <Link to="/regulamin" className="text-primary underline">regulaminie</Link>.
+          Szczegóły w <Link to="/regulamin" className="text-brass underline">regulaminie</Link>.
         </p>
       </section>
       <SiteFooter />

@@ -209,7 +209,7 @@ export default function Checkout() {
       <SiteHeader />
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 lg:grid-cols-[1.5fr_1fr]">
         <div>
-          <h1 className="mb-8 mt-3 text-4xl font-bold">Finalizacja zamówienia</h1>
+          <h1 className="mb-8 mt-3 text-3xl font-semibold">Finalizacja zamówienia</h1>
           <Show when="signed-out">
             <div className="rounded-xl border border-border bg-card p-8" data-testid="checkout-signin-required">
               <p className="text-lg">Zaloguj się lub załóż konto, aby złożyć zamówienie i śledzić jego status.</p>

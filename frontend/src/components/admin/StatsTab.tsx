@@ -35,15 +35,15 @@ export default function StatsTab() {
               <AreaChart data={daily}>
                 <defs>
                   <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#1E5B47" stopOpacity={0.5} />
-                    <stop offset="100%" stopColor="#1E5B47" stopOpacity={0} />
+                    <stop offset="0%" stopColor="#E3B76A" stopOpacity={0.5} />
+                    <stop offset="100%" stopColor="#E3B76A" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="#D6DBD0" vertical={false} />
-                <XAxis dataKey="label" stroke="#56625C" fontSize={12} />
-                <YAxis stroke="#56625C" fontSize={12} />
-                <Tooltip contentStyle={{ background: "#FFFFFF", border: "1px solid #D6DBD0", color: "#14201C", borderRadius: 8 }} formatter={(value: number) => formatPLN(value)} />
-                <Area type="monotone" dataKey="revenue" name="Przychód" stroke="#1E5B47" fill="url(#rev)" strokeWidth={2} />
+                <CartesianGrid stroke="#26304A" vertical={false} />
+                <XAxis dataKey="label" stroke="#98A2B9" fontSize={12} />
+                <YAxis stroke="#98A2B9" fontSize={12} />
+                <Tooltip contentStyle={{ background: "#141C30", border: "1px solid #26304A", color: "#ECEEF4", borderRadius: 8 }} formatter={(value: number) => formatPLN(value)} />
+                <Area type="monotone" dataKey="revenue" name="Przychód" stroke="#E3B76A" fill="url(#rev)" strokeWidth={2} />
               </AreaChart>
             </ResponsiveContainer>
           </div>

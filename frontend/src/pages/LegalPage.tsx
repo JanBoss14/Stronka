@@ -52,7 +52,7 @@ export default function LegalPage({ doc }: { doc: LegalDoc }) {
       <div className="print:hidden"><SiteHeader /></div>
       <main className="mx-auto max-w-3xl px-4 py-12">
         {incomplete && (
-          <p className="mb-6 flex gap-2 rounded-lg border border-lime bg-lime/30 p-4 text-sm text-foreground print:hidden" data-testid="legal-incomplete">
+          <p className="mb-6 flex gap-2 rounded-lg border border-brass/50 bg-brass/10 p-4 text-sm text-foreground print:hidden" data-testid="legal-incomplete">
             <TriangleAlert className="mt-0.5 size-4 shrink-0" />
             Dokument zawiera niewypełnione dane (⬛). Uzupełnij je w src/config/company.ts przed publikacją.
           </p>

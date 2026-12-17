@@ -1,19 +1,21 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ClerkProvider, useAuth } from "@clerk/react";
+import { dark } from "@clerk/ui/themes";
 import { beginSession, configureAuthSession } from "@/lib/session";
 
 const appearance = {
-  captcha: { theme: "light" as const },
+  theme: dark,
+  captcha: { theme: "dark" as const },
   variables: {
-    colorPrimary: "#1E5B47",
-    colorPrimaryForeground: "#FFFFFF",
-    colorBackground: "#FFFFFF",
-    colorForeground: "#14201C",
-    colorInput: "#FFFFFF",
-    colorInputForeground: "#14201C",
-    fontFamily: "'Bricolage Grotesque Variable', system-ui, sans-serif",
-    borderRadius: "0.75rem",
+    colorPrimary: "#E3B76A",
+    colorPrimaryForeground: "#1B1407",
+    colorBackground: "#141C30",
+    colorForeground: "#ECEEF4",
+    colorInput: "#1A2238",
+    colorInputForeground: "#ECEEF4",
+    fontFamily: "'Onest Variable', system-ui, sans-serif",
+    borderRadius: "0.625rem",
   },
 };
 

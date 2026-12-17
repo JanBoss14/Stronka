@@ -10,7 +10,7 @@ export default function AuthPage({ mode }: { mode: "sign-in" | "sign-up" }) {
       <SiteHeader />
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 lg:grid-cols-2 lg:py-20">
         <div className="hidden flex-col justify-center lg:flex">
-          <h1 className="mt-4 text-5xl font-bold leading-tight">
+          <h1 className="mt-4 text-4xl font-semibold leading-tight">
             {mode === "sign-in" ? "Witaj ponownie." : "Twoja microstrona zaczyna się tutaj."}
           </h1>
           <ul className="mt-8 space-y-3 text-foreground/85">

@@ -64,7 +64,7 @@ function MobileMenu({ isAdmin }: { isAdmin: boolean }) {
 export default function SiteHeader() {
   const { isAdmin } = useMe();
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-lg">
       <div className="mx-auto flex h-[4.25rem] max-w-7xl items-center gap-6 px-4 lg:px-8">
         <Link to="/" data-testid="nav-logo" aria-label="Po Twojej Stronie — strona główna" className="rounded-md">
           <Logo />

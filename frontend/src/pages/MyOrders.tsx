@@ -68,7 +68,7 @@ export default function MyOrders() {
     <div className="min-h-screen">
       <SiteHeader />
       <div className="mx-auto max-w-4xl px-4 py-12">
-        <h1 className="mb-8 mt-3 text-4xl font-bold">Moje zamówienia</h1>
+        <h1 className="mb-8 mt-3 text-3xl font-semibold">Moje zamówienia</h1>
         <Show when="signed-in"><OrdersList /></Show>
         <Show when="signed-out"><Navigate to="/sign-in" replace /></Show>
       </div>
