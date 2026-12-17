@@ -77,14 +77,14 @@
     --secondary: #1C2540;
     --secondary-foreground: #ECEEF4;
     --muted: #1A2238;
-    --muted-foreground: #98A2B9;
+    --muted-foreground: #B3BBCC;
     --accent: #1C2540;
     --accent-foreground: #ECEEF4;
     --destructive: #F0705F;
     --success: #6FD39A;
     --brass: #E3B76A;
     --brass-foreground: #1B1407;
-    --border: #26304A;
+    --border: #2A3552;
     --input: #313C5A;
     --ring: #E3B76A;
     --chart-1: #E3B76A;
@@ -109,8 +109,11 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-size: 1.0625rem;
-    line-height: 1.55;
+    font-size: 1.125rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
   html {
     @apply font-sans;
@@ -119,14 +122,20 @@
   h1, h2, h3, h4 {
     font-family: var(--font-heading);
     font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.08;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
+    color: #F7F8FB;
     text-wrap: balance;
   }
   p { text-wrap: pretty; }
   ::selection { background: var(--brass); color: var(--brass-foreground); }
   :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 }
+
+/* Layered shadows: one ambient + one key light, so surfaces read as lifted, not smudged. */
+.shadow-lift { box-shadow: 0 1px 0 rgba(255,255,255,0.04) inset, 0 2px 4px rgba(0,0,0,0.25), 0 18px 40px -18px rgba(0,0,0,0.75); }
+.shadow-lift-hover { box-shadow: 0 1px 0 rgba(255,255,255,0.06) inset, 0 4px 8px rgba(0,0,0,0.3), 0 30px 60px -24px rgba(0,0,0,0.85), 0 0 0 1px rgba(227,183,106,0.35); }
+.text-shadow-photo { text-shadow: 0 2px 12px rgba(5,8,16,0.65), 0 1px 2px rgba(5,8,16,0.8); }
 
 /* Brushed brass for the metal NFC card. */
 .metal-brass {
