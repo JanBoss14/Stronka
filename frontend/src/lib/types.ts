@@ -35,6 +35,10 @@ export interface OrderIn {
   address: string;
   brief: string;
   payment_method: PaymentMethod;
+  /** Version of the terms accepted with this order (SERVICE.termsVersion). Backend should persist it. */
+  terms_version?: string;
+  /** Explicit request to start before the 14-day withdrawal period ends (art. 21 ust. 2 u.p.k.). */
+  early_performance_request?: boolean;
 }
 
 export interface Order extends OrderIn {

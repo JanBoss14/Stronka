@@ -6,7 +6,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { apiGet, apiPatch } from "@/lib/api";
-import { ORDER_STATUS_LABELS, ORDER_STATUS_STYLE, PAYMENT_LABELS, formatDate, formatPLN } from "@/lib/format";
+import { ORDER_STATUS_LABELS, ORDER_STATUS_STYLE, PAYMENT_LABELS, formatDate, formatPLN, grossOf } from "@/lib/format";
 import type { Order, OrderStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -53,7 +53,7 @@ export default function OrdersTab() {
           <TableHeader>
             <TableRow>
               <TableHead>Numer</TableHead><TableHead>Klient</TableHead><TableHead>Pakiet</TableHead>
-              <TableHead>Płatność</TableHead><TableHead>Kwota</TableHead><TableHead>Data</TableHead><TableHead>Status</TableHead>
+              <TableHead>Płatność</TableHead><TableHead>Kwota netto</TableHead><TableHead>Data</TableHead><TableHead>Status</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -90,9 +90,9 @@ export default function OrdersTab() {
               <SheetHeader><SheetTitle className="font-mono">{open.number}</SheetTitle></SheetHeader>
               <div className="space-y-3 px-4 pb-6 text-sm">
                 {[
-                  ["Pakiet", open.package_name], ["Kwota", formatPLN(open.price)], ["Firma", open.company_name], ["NIP", open.nip || "—"],
+                  ["Pakiet", open.package_name], ["Kwota netto", formatPLN(open.price)], ["Kwota brutto", formatPLN(grossOf(open.price))], ["Firma", open.company_name], ["NIP", open.nip || "—"],
                   ["Kontakt", open.contact_name], ["E-mail", open.email], ["Telefon", open.phone], ["Adres", open.address || "—"],
-                  ["Płatność", PAYMENT_LABELS[open.payment_method]], ["Status", ORDER_STATUS_LABELS[open.status]], ["Data", formatDate(open.created_at)],
+                  ["Płatność", PAYMENT_LABELS[open.payment_method]], ["Regulamin (wersja)", open.terms_version ?? "brak danych"], ["Żądanie wcześniejszej realizacji", open.early_performance_request === undefined ? "brak danych" : open.early_performance_request ? "TAK" : "NIE (start po 14 dniach)"], ["Status", ORDER_STATUS_LABELS[open.status]], ["Data", formatDate(open.created_at)],
                 ].map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-4 border-b border-slate-800 pb-2"><span className="text-slate-400">{k}</span><span className="text-right">{v}</span></div>
                 ))}

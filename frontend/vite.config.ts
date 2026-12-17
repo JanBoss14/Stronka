@@ -16,6 +16,6 @@ export default defineConfig({
   },
   server: {
     port: 3000,
-    proxy: { "/api": process.env.VITE_API_PROXY ?? "http://localhost:8001" },
+    proxy: { "/api": { target: process.env.VITE_API_PROXY ?? "http://localhost:8001", changeOrigin: true, secure: true } },
   },
 });

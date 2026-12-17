@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:legal": "node scripts/check-legal.mjs",
+    "build:prod": "npm run check:legal && npm run build"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -21,6 +23,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react-upstream": "npm:lucide-react@^1.94.0",
+    "marked": "^17.0.6",
     "motion": "^12.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

@@ -27,7 +27,19 @@ npm run dev        # http://localhost:3000, /api proxowane na http://localhost:8
 npm run build      # typecheck + build do dist/
 ```
 
-`VITE_API_PROXY` zmienia adres backendu w trybie dev.
+`VITE_API_PROXY` zmienia adres backendu w trybie dev. `VITE_CLERK_PUBLISHABLE_KEY` (opcjonalnie)
+pozwala pominąć pobieranie konfiguracji Clerk z `/api/clerk/config`.
+
+## Przed publikacją (obowiązkowe)
+
+1. Uzupełnij wszystkie pola `⬛` w `frontend/src/config/company.ts` (dane firmy, konto bankowe,
+   dostawa, termin realizacji, hosting po 12 mies., poprawki) oraz w `frontend/src/content/*.md`.
+2. `npm run check:legal` musi przejść; do wdrożenia używaj `npm run build:prod`.
+3. Backend: zapisuj w zamówieniu `terms_version` i `early_performance_request`, wysyłaj e-mail
+   z potwierdzeniem zamówienia (regulamin + pouczenie o odstąpieniu + formularz), a jeśli
+   `package.price` to cena netto, licz kwoty do zapłaty brutto.
+4. Treść regulaminu i polityki prywatności: `frontend/src/content/` (Markdown, zmienne `{{…}}`
+   z `config/company.ts`). Po każdej zmianie podnieś `SERVICE.termsVersion` / `privacyVersion`.
 
 ## API używane przez frontend
 

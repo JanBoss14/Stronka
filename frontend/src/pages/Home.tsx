@@ -5,12 +5,14 @@ import { motion } from "motion/react";
 import { toast } from "sonner";
 import { ArrowRight, Check, QrCode, Nfc, Phone, Mail, MapPin, Sparkles, Zap, Palette, Send } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
+import { COMPANY, HERO_STATS, PRICING, SERVICE } from "@/config/company";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { apiGet, apiPost } from "@/lib/api";
-import { formatPLN, packageImage } from "@/lib/format";
+import { formatPLN, grossOf, netNote, packageImage } from "@/lib/format";
 import type { Inquiry, InquiryIn, Package } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -119,7 +121,10 @@ function PackageCard({ p, i }: { p: Package; i: number }) {
         <h3 className="text-2xl font-bold">{p.name}</h3>
         <p className="text-sm text-slate-400">{p.subtitle}</p>
         <p className="mt-4 font-heading text-4xl font-bold" data-testid={`package-price-${slug}`}>
-          {formatPLN(p.price)} <span className="text-sm font-normal text-slate-400">netto</span>
+          {formatPLN(grossOf(p.price))} <span className="text-sm font-normal text-slate-400">brutto</span>
+        </p>
+        <p className="mt-1 text-xs text-slate-500" data-testid={`package-price-net-${slug}`}>
+          {netNote(p.price)} · płatność jednorazowa
         </p>
         <ul className="mt-5 flex-1 space-y-2.5 text-sm text-slate-300">
           {p.features.map((f) => (
@@ -167,6 +172,10 @@ function InquiryForm() {
       <Button type="submit" size="lg" disabled={m.isPending} className="sm:col-span-2" data-testid="inquiry-submit">
         <Send className="size-4" /> {m.isPending ? "Wysyłanie…" : "Wyślij zapytanie"}
       </Button>
+      <p className="text-xs text-slate-500 sm:col-span-2" data-testid="inquiry-privacy-note">
+        Administratorem danych jest {COMPANY.legalName}. Dane z formularza wykorzystamy wyłącznie, aby odpowiedzieć na
+        zapytanie i przygotować wycenę. Szczegóły i Twoje prawa: <Link to="/polityka-prywatnosci" className="text-sky-400 underline">polityka prywatności</Link>.
+      </p>
     </form>
   );
 }
@@ -188,16 +197,16 @@ export default function Home() {
               Twoja firma<br />w kieszeni <span className="bg-gradient-to-r from-blue-500 to-sky-400 bg-clip-text text-transparent">klienta.</span>
             </motion.h1>
             <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="mt-6 max-w-xl text-lg text-slate-400">
-              Projektujemy szybkie, mobilne microstrony i cyfrowe wizytówki, które sprzedają. Bez abonamentu, z płatnością przelewem lub przy odbiorze.
+              Projektujemy szybkie, mobilne microstrony i cyfrowe wizytówki dla firm. Jednorazowa opłata, 12 miesięcy hostingu w cenie, płatność przelewem lub przy odbiorze.
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring, delay: 0.3 }} className="mt-8 flex flex-wrap gap-3">
               <a href="#oferta" data-testid="hero-order-cta" className={buttonVariants({ size: "lg" })}>Zobacz pakiety <ArrowRight className="size-4" /></a>
               <a href="#kontakt" data-testid="hero-contact-cta" className={buttonVariants({ size: "lg", variant: "outline" })}>Zadaj pytanie</a>
             </motion.div>
-            <div className="mt-10 flex gap-8 text-sm text-slate-400">
-              <div><p className="font-heading text-3xl font-bold text-white">48h</p>szybka realizacja</div>
-              <div><p className="font-heading text-3xl font-bold text-white">300+</p>wdrożonych wizytówek</div>
-              <div><p className="font-heading text-3xl font-bold text-white">0 zł</p>abonamentu</div>
+            <div className="mt-10 flex flex-wrap gap-8 text-sm text-slate-400" data-testid="hero-stats">
+              {HERO_STATS.map((s) => (
+                <div key={s.label}><p className="font-heading text-3xl font-bold text-white">{s.value}</p>{s.label}</div>
+              ))}
             </div>
           </div>
           <PhoneMockup />
@@ -232,7 +241,7 @@ export default function Home() {
             <ol className="mt-6 space-y-6">
               {[
                 ["Wybierasz pakiet", "i wypełniasz krótki brief o swojej firmie."],
-                ["Płacisz wygodnie", "przelewem na podstawie proformy lub przy odbiorze karty NFC."],
+                ["Płacisz wygodnie", "przelewem (dane i proformę dostaniesz e-mailem) lub przy odbiorze karty NFC."],
                 ["Odbierasz gotową stronę", "z kodem QR i — w wyższych pakietach — wizytówką NFC."],
               ].map(([t, d], i) => (
                 <li key={t} className="flex gap-4">
@@ -245,9 +254,9 @@ export default function Home() {
           <div className="relative min-h-[280px] overflow-hidden rounded-xl border border-slate-800 md:col-span-5">
             <img src="https://images.pexels.com/photos/6203792/pexels-photo-6203792.jpeg?auto=compress&cs=tinysrgb&h=650&w=940" alt="Microstrona na telefonie" className="absolute inset-0 size-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#090D16] to-transparent" />
-            <p className="absolute bottom-6 left-6 right-6 font-heading text-2xl font-bold">Ładuje się w mniej niż sekundę.</p>
+            <p className="absolute bottom-6 left-6 right-6 font-heading text-2xl font-bold">Lekka strona, zaprojektowana pod telefon.</p>
           </div>
-          {[[Zap, "Szybkość", "Lekki kod, wynik 95+ w PageSpeed."], [Nfc, "NFC", "Jedno dotknięcie telefonu = Twoje dane u klienta."], [Palette, "Design", "Projekt dopasowany do Twojej marki."]].map(([Icon, t, d]) => {
+          {[[Zap, "Szybkość", "Lekki kod zoptymalizowany pod urządzenia mobilne."], [Nfc, "NFC", "Jedno dotknięcie telefonu = Twoje dane u klienta."], [Palette, "Design", "Projekt dopasowany do Twojej marki."]].map(([Icon, t, d]) => {
             const I = Icon as typeof Zap;
             return (
               <motion.div key={t as string} whileHover={{ y: -4 }} transition={spring} className="rounded-xl border border-slate-800 bg-card p-6 md:col-span-4">
@@ -266,14 +275,20 @@ export default function Home() {
           <p className="font-mono text-xs uppercase tracking-[0.25em] text-sky-400">Zapytanie</p>
           <h2 className="mt-3 text-4xl font-bold">Masz pytanie lub nietypowy projekt?</h2>
           <p className="mt-4 text-slate-400">Napisz do nas — przygotujemy indywidualną wycenę bez zobowiązań.</p>
-          <p className="mt-6 flex items-center gap-2 text-slate-300"><Mail className="size-4 text-sky-400" /> kontakt.furomat@gmail.com</p>
+          <p className="mt-6 flex items-center gap-2 text-slate-300"><Mail className="size-4 text-sky-400" /> <a href={`mailto:${COMPANY.email}`} className="hover:text-white">{COMPANY.email}</a></p>
+          <p className="mt-2 flex items-center gap-2 text-slate-300"><Phone className="size-4 text-sky-400" /> <a href={`tel:${COMPANY.phone.replace(/\s/g, "")}`} className="hover:text-white">{COMPANY.phone}</a></p>
         </div>
         <InquiryForm />
       </section>
 
-      <footer className="border-t border-slate-800 py-8 text-center text-sm text-slate-500">
-        © {new Date().getFullYear()} furomat · Microstrony i wizytówki mobilne
-      </footer>
+      <section className="mx-auto max-w-7xl px-4 pb-16 text-sm text-slate-400 lg:px-8" data-testid="offer-terms">
+        <p>
+          Ceny zawierają {PRICING.vatExempt ? "informację o zwolnieniu z VAT" : `${Math.round(PRICING.vatRate * 100)}% VAT`}. {PRICING.deliveryInfo}.
+          Termin realizacji: {SERVICE.leadTime}. Hosting po 12 miesiącach: {SERVICE.hostingAfterFreePeriod}.
+          Szczegóły w <Link to="/regulamin" className="text-sky-400 underline">regulaminie</Link>.
+        </p>
+      </section>
+      <SiteFooter />
     </div>
   );
 }

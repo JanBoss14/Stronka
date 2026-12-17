@@ -11,7 +11,7 @@ export default function StatsTab() {
   if (isLoading) return <div className="h-64 animate-pulse rounded-xl bg-card" />;
   if (isError || !data) return <p className="text-slate-400">Nie udało się wczytać statystyk.</p>;
   const cards = [
-    { label: "Przychód (bez anulowanych)", value: formatPLN(data.revenue), tid: "admin-stats-revenue" },
+    { label: "Przychód netto (bez anulowanych)", value: formatPLN(data.revenue), tid: "admin-stats-revenue" },
     { label: "Zamówienia", value: String(data.total_orders), tid: "admin-stats-orders" },
     { label: "Nowe zapytania", value: `${data.inquiries_new} / ${data.inquiries_total}`, tid: "admin-stats-inquiries" },
     { label: "Klienci", value: String(data.customers), tid: "admin-stats-customers" },
@@ -29,7 +29,7 @@ export default function StatsTab() {
       </div>
       <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <div className="rounded-xl border border-slate-800 bg-card p-5">
-          <p className="mb-4 font-heading font-semibold">Przychód — ostatnie 14 dni</p>
+          <p className="mb-4 font-heading font-semibold">Przychód netto: ostatnie 14 dni</p>
           <div className="h-64" data-testid="admin-stats-chart">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={daily}>

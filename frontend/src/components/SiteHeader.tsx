@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Show, UserButton } from "@clerk/react";
 import { motion } from "motion/react";
-import { Smartphone } from "lucide-react";
+import { Menu, Smartphone } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useMe } from "@/hooks/useMe";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +13,53 @@ const linkCls = ({ isActive }: { isActive: boolean }) =>
     "text-sm transition-colors duration-200 hover:text-white",
     isActive ? "text-white" : "text-slate-400",
   );
+
+const SECTIONS = [
+  { href: "/#oferta", label: "Oferta", tid: "nav-link-oferta" },
+  { href: "/#jak-to-dziala", label: "Jak to działa", tid: "nav-link-jak-to-dziala" },
+  { href: "/#kontakt", label: "Kontakt", tid: "nav-link-kontakt" },
+];
+
+function MobileMenu({ isAdmin }: { isAdmin: boolean }) {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  const item = "block rounded-md px-3 py-2.5 text-base text-slate-200 hover:bg-slate-800";
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="grid size-9 place-items-center rounded-md text-slate-300 hover:bg-slate-800 md:hidden"
+        aria-label="Otwórz menu"
+        data-testid="nav-mobile-open"
+      >
+        <Menu className="size-5" />
+      </button>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="right" className="w-72" data-testid="nav-mobile-menu">
+          <SheetHeader><SheetTitle>Menu</SheetTitle></SheetHeader>
+          <nav className="px-2">
+            {SECTIONS.map((s) => (
+              <a key={s.href} href={s.href} onClick={close} className={item}>{s.label}</a>
+            ))}
+            <Show when="signed-in">
+              <Link to="/moje-zamowienia" onClick={close} className={item}>Moje zamówienia</Link>
+              {isAdmin && <Link to="/admin" onClick={close} className={item}>Panel admina</Link>}
+            </Show>
+            <Show when="signed-out">
+              <Link to="/sign-in" onClick={close} className={item}>Zaloguj się</Link>
+              <Link to="/sign-up" onClick={close} className={item}>Załóż konto</Link>
+            </Show>
+            <div className="mt-4 border-t border-slate-800 pt-4">
+              <Link to="/regulamin" onClick={close} className={cn(item, "text-sm text-slate-400")}>Regulamin</Link>
+              <Link to="/polityka-prywatnosci" onClick={close} className={cn(item, "text-sm text-slate-400")}>Polityka prywatności</Link>
+            </div>
+          </nav>
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}
 
 export default function SiteHeader() {
   const { isAdmin } = useMe();
@@ -29,22 +78,25 @@ export default function SiteHeader() {
           furomat<span className="text-sky-400">.</span>
         </Link>
         <nav className="hidden items-center gap-6 md:flex">
-          <a href="/#oferta" data-testid="nav-link-oferta" className="text-sm text-slate-400 transition-colors hover:text-white">Oferta</a>
-          <a href="/#jak-to-dziala" data-testid="nav-link-portfolio" className="text-sm text-slate-400 transition-colors hover:text-white">Jak to działa</a>
-          <a href="/#kontakt" data-testid="nav-link-kontakt" className="text-sm text-slate-400 transition-colors hover:text-white">Kontakt</a>
+          {SECTIONS.map((s) => (
+            <a key={s.href} href={s.href} data-testid={s.tid} className="text-sm text-slate-400 transition-colors hover:text-white">{s.label}</a>
+          ))}
         </nav>
         <div className="ml-auto flex items-center gap-3">
           <Show when="signed-in">
-            <NavLink to="/moje-zamowienia" className={linkCls} data-testid="nav-link-moje-zamowienia">Moje zamówienia</NavLink>
-            {isAdmin && (
-              <NavLink to="/admin" className={linkCls} data-testid="nav-link-admin">Panel admina</NavLink>
-            )}
+            <span className="hidden items-center gap-4 md:flex">
+              <NavLink to="/moje-zamowienia" className={linkCls} data-testid="nav-link-moje-zamowienia">Moje zamówienia</NavLink>
+              {isAdmin && (
+                <NavLink to="/admin" className={linkCls} data-testid="nav-link-admin">Panel admina</NavLink>
+              )}
+            </span>
             <UserButton />
           </Show>
           <Show when="signed-out">
-            <Link to="/sign-in" data-testid="nav-sign-in" className={buttonVariants({ variant: "ghost", size: "sm" })}>Zaloguj</Link>
+            <Link to="/sign-in" data-testid="nav-sign-in" className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "hidden sm:inline-flex")}>Zaloguj</Link>
             <Link to="/sign-up" data-testid="nav-sign-up" className={buttonVariants({ size: "sm" })}>Załóż konto</Link>
           </Show>
+          <MobileMenu isAdmin={isAdmin} />
         </div>
       </div>
     </motion.header>

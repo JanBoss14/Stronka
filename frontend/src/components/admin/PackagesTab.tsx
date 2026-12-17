@@ -78,7 +78,7 @@ function PackageDialog({ initial, onClose }: { initial: Package | null | "new"; 
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2"><Label htmlFor="p-name">Nazwa *</Label><Input id="p-name" required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} data-testid="admin-package-name" /></div>
-            <div className="space-y-2"><Label htmlFor="p-price">Cena (PLN) *</Label><Input id="p-price" type="number" min={0} required value={String(form.price)} onChange={(e) => setForm({ ...form, price: Number(e.target.value) })} data-testid="admin-package-price" /></div>
+            <div className="space-y-2"><Label htmlFor="p-price">Cena netto (PLN) *</Label><Input id="p-price" type="number" min={0} required value={String(form.price)} onChange={(e) => setForm({ ...form, price: Number(e.target.value) })} data-testid="admin-package-price" /></div>
             <div className="space-y-2"><Label htmlFor="p-sub">Podtytuł</Label><Input id="p-sub" value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} data-testid="admin-package-subtitle" /></div>
             <div className="space-y-2"><Label htmlFor="p-badge">Etykieta</Label><Input id="p-badge" value={form.badge} onChange={(e) => setForm({ ...form, badge: e.target.value })} data-testid="admin-package-badge" /></div>
             <div className="space-y-2"><Label htmlFor="p-sort">Kolejność</Label><Input id="p-sort" type="number" value={String(form.sort)} onChange={(e) => setForm({ ...form, sort: Number(e.target.value) })} data-testid="admin-package-sort" /></div>

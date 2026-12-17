@@ -1,7 +1,20 @@
 import type { InquiryStatus, OrderStatus, Package, PaymentMethod } from "./types";
+import { PRICING } from "@/config/company";
 
-const pln = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN", maximumFractionDigits: 0 });
-export const formatPLN = (n: number) => pln.format(n);
+const plnWhole = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN", maximumFractionDigits: 0 });
+const plnCents = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "PLN", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const formatPLN = (n: number) => (Number.isInteger(n) ? plnWhole : plnCents).format(n);
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
+const vat = () => (PRICING.vatExempt ? 0 : PRICING.vatRate);
+
+/** Gross (consumer-facing) amount for a price as stored in the backend. */
+export const grossOf = (stored: number) => (PRICING.storedAsNet ? round2(stored * (1 + vat())) : stored);
+/** Net amount for a price as stored in the backend. */
+export const netOf = (stored: number) => (PRICING.storedAsNet ? stored : round2(stored / (1 + vat())));
+/** Line explaining net/VAT, e.g. "299 zł netto + 23% VAT". Empty when VAT-exempt. */
+export const netNote = (stored: number) =>
+  PRICING.vatExempt ? "zw. z VAT" : `${formatPLN(netOf(stored))} netto + ${Math.round(vat() * 100)}% VAT`;
 
 export const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
@@ -33,8 +46,4 @@ export const PAYMENT_LABELS: Record<PaymentMethod, string> = {
 export const packageImage = (p: Pick<Package, "image_path" | "image_url">) =>
   p.image_path ? `/api/files/${p.image_path}` : p.image_url || "";
 
-export const BANK_DETAILS = {
-  holder: "Furomat Studio",
-  account: "PL 12 1090 0000 0000 0001 2345 6789",
-  bank: "Santander Bank Polska",
-};
+export { BANK as BANK_DETAILS, bankConfigured } from "@/config/company";

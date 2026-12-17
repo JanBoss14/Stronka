@@ -4,42 +4,72 @@ import { Show, useUser } from "@clerk/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
-import { Banknote, CheckCircle2, Landmark, Truck } from "lucide-react";
+import { CheckCircle2, Landmark, ShieldCheck, Truck } from "lucide-react";
 import SiteHeader from "@/components/SiteHeader";
+import SiteFooter from "@/components/SiteFooter";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, apiGet, apiPost } from "@/lib/api";
-import { BANK_DETAILS, PAYMENT_LABELS, formatPLN, packageImage } from "@/lib/format";
+import { BANK_DETAILS, PAYMENT_LABELS, bankConfigured, formatPLN, grossOf, netNote, packageImage } from "@/lib/format";
 import type { Order, OrderIn, Package, PaymentMethod } from "@/lib/types";
+import { COMPANY, PRICING, SERVICE } from "@/config/company";
 import { cn } from "@/lib/utils";
 
 const spring = { type: "spring" as const, damping: 25, stiffness: 300 };
 
+const codFee = (method: PaymentMethod) => (method === "cash_on_delivery" ? PRICING.codFeeGross : 0);
+
 function Success({ order }: { order: Order }) {
+  const total = grossOf(order.price) + codFee(order.payment_method);
   return (
     <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={spring} className="rounded-xl border border-emerald-700/50 bg-card p-8" data-testid="order-success">
       <CheckCircle2 className="size-12 text-emerald-400" />
-      <h2 className="mt-4 text-3xl font-bold">Zamówienie przyjęte!</h2>
+      <h2 className="mt-4 text-3xl font-bold">Zamówienie przyjęte</h2>
       <p className="mt-2 text-slate-400">Numer zamówienia: <span className="font-mono text-white" data-testid="order-success-number">{order.number}</span></p>
+      <p className="mt-2 text-slate-400">
+        Potwierdzenie zamówienia z regulaminem i pouczeniem o prawie odstąpienia wyślemy na adres{" "}
+        <span className="text-white">{order.email}</span>.
+      </p>
       {order.payment_method === "bank_transfer" ? (
-        <div className="mt-6 rounded-lg border border-slate-700 bg-[#131C31] p-5 font-mono text-sm" data-testid="order-bank-details">
-          <p className="mb-2 font-sans font-semibold">Dane do przelewu</p>
-          <p>Odbiorca: {BANK_DETAILS.holder}</p>
-          <p>Konto: {BANK_DETAILS.account}</p>
-          <p>Bank: {BANK_DETAILS.bank}</p>
-          <p>Kwota: {formatPLN(order.price)}</p>
-          <p>Tytuł: {order.number}</p>
-        </div>
+        bankConfigured() ? (
+          <div className="mt-6 rounded-lg border border-slate-700 bg-[#131C31] p-5 font-mono text-sm" data-testid="order-bank-details">
+            <p className="mb-2 font-sans font-semibold">Dane do przelewu</p>
+            <p>Odbiorca: {BANK_DETAILS.holder}</p>
+            <p>Konto: {BANK_DETAILS.account}</p>
+            <p>Bank: {BANK_DETAILS.bank}</p>
+            <p>Kwota: {formatPLN(total)} brutto</p>
+            <p>Tytuł: {order.number}</p>
+          </div>
+        ) : (
+          <p className="mt-6 text-slate-300" data-testid="order-bank-pending">
+            Dane do przelewu na kwotę {formatPLN(total)} brutto wyślemy e-mailem razem z proformą.
+          </p>
+        )
       ) : (
-        <p className="mt-6 text-slate-300">Zapłacisz {formatPLN(order.price)} przy odbiorze materiałów od kuriera.</p>
+        <p className="mt-6 text-slate-300">Zapłacisz {formatPLN(total)} brutto przy odbiorze przesyłki od kuriera.</p>
       )}
-      <div className="mt-8 flex gap-3">
+      <p className="mt-4 text-sm text-slate-400">
+        {order.early_performance_request
+          ? "Zgodnie z Twoim żądaniem rozpoczniemy realizację przed upływem terminu na odstąpienie od umowy."
+          : "Realizację rozpoczniemy po upływie 14 dni na odstąpienie od umowy, chyba że wcześniej zażądasz jej rozpoczęcia (napisz do nas)."}
+      </p>
+      <div className="mt-8 flex flex-wrap gap-3">
         <Link to="/moje-zamowienia" className={buttonVariants()} data-testid="order-success-my-orders">Moje zamówienia</Link>
         <Link to="/" className={buttonVariants({ variant: "outline" })}>Strona główna</Link>
       </div>
     </motion.div>
+  );
+}
+
+function ConsentRow({ id, checked, onChange, children, tid }: { id: string; checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode; tid: string }) {
+  return (
+    <label htmlFor={id} className="flex cursor-pointer items-start gap-3 text-sm text-slate-300">
+      <Checkbox id={id} checked={checked} onCheckedChange={(v) => onChange(!!v)} className="mt-0.5" data-testid={tid} />
+      <span>{children}</span>
+    </label>
   );
 }
 
@@ -57,6 +87,8 @@ function OrderForm({ pkg }: { pkg: Package }) {
     brief: "",
     payment_method: "bank_transfer",
   });
+  const [acceptTerms, setAcceptTerms] = useState(false);
+  const [earlyStart, setEarlyStart] = useState(false);
   const m = useMutation({
     mutationFn: (body: OrderIn) => apiPost<Order>("/orders", body),
     onSuccess: () => {
@@ -67,31 +99,41 @@ function OrderForm({ pkg }: { pkg: Package }) {
   });
   const set = (k: keyof OrderIn) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [k]: e.target.value });
 
-  if (m.data) return <Success order={m.data} />;
+  // The server echo may not carry the consent fields until the backend stores them.
+  if (m.data) return <Success order={{ ...m.data, early_performance_request: m.data.early_performance_request ?? earlyStart }} />;
+
+  const cod = form.payment_method === "cash_on_delivery";
+  const total = grossOf(pkg.price) + codFee(form.payment_method);
 
   const payOpts: { id: PaymentMethod; icon: typeof Landmark; desc: string; tid: string }[] = [
-    { id: "bank_transfer", icon: Landmark, desc: "Otrzymasz dane do przelewu. Realizacja po zaksięgowaniu wpłaty.", tid: "order-form-payment-bank" },
-    { id: "cash_on_delivery", icon: Truck, desc: "Gotówką lub kartą u kuriera przy dostawie karty NFC / materiałów.", tid: "order-form-payment-cod" },
+    { id: "bank_transfer", icon: Landmark, desc: "Dane do przelewu i proformę otrzymasz e-mailem. Realizacja po zaksięgowaniu wpłaty.", tid: "order-form-payment-bank" },
+    {
+      id: "cash_on_delivery",
+      icon: Truck,
+      desc: `Gotówką lub kartą u kuriera przy dostawie karty NFC / materiałów${PRICING.codFeeGross ? ` (+${formatPLN(PRICING.codFeeGross)})` : ""}.`,
+      tid: "order-form-payment-cod",
+    },
   ];
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        m.mutate(form);
+        if (!acceptTerms) return toast.error("Zaakceptuj regulamin, aby złożyć zamówienie.");
+        m.mutate({ ...form, terms_version: SERVICE.termsVersion, early_performance_request: earlyStart });
       }}
       className="space-y-6"
       data-testid="order-form"
     >
       <fieldset className="grid gap-4 rounded-xl border border-slate-800 bg-card p-6 sm:grid-cols-2">
-        <legend className="px-2 font-heading font-semibold">Dane firmy</legend>
-        <div className="space-y-2"><Label htmlFor="o-company">Nazwa firmy *</Label><Input id="o-company" required value={form.company_name} onChange={set("company_name")} data-testid="order-form-company-name" /></div>
-        <div className="space-y-2"><Label htmlFor="o-nip">NIP</Label><Input id="o-nip" value={form.nip} onChange={set("nip")} data-testid="order-form-nip" /></div>
-        <div className="space-y-2"><Label htmlFor="o-contact">Osoba kontaktowa *</Label><Input id="o-contact" required value={form.contact_name} onChange={set("contact_name")} data-testid="order-form-contact-name" /></div>
-        <div className="space-y-2"><Label htmlFor="o-email">E-mail *</Label><Input id="o-email" type="email" required value={form.email} onChange={set("email")} data-testid="order-form-email" /></div>
-        <div className="space-y-2"><Label htmlFor="o-phone">Telefon *</Label><Input id="o-phone" required minLength={5} value={form.phone} onChange={set("phone")} data-testid="order-form-phone" /></div>
-        <div className="space-y-2"><Label htmlFor="o-address">Adres dostawy</Label><Input id="o-address" value={form.address} onChange={set("address")} data-testid="order-form-address" /></div>
-        <div className="space-y-2 sm:col-span-2"><Label htmlFor="o-brief">Brief — opisz firmę, kolory, co ma się znaleźć na stronie</Label><Textarea id="o-brief" rows={4} value={form.brief} onChange={set("brief")} data-testid="order-form-notes" /></div>
+        <legend className="px-2 font-heading font-semibold">Dane zamawiającego</legend>
+        <div className="space-y-2"><Label htmlFor="o-company">Nazwa firmy lub imię i nazwisko *</Label><Input id="o-company" required autoComplete="organization" value={form.company_name} onChange={set("company_name")} data-testid="order-form-company-name" /></div>
+        <div className="space-y-2"><Label htmlFor="o-nip">NIP (jeśli kupujesz jako firma)</Label><Input id="o-nip" inputMode="numeric" pattern="[0-9\- ]{10,13}" title="10 cyfr NIP" value={form.nip} onChange={set("nip")} data-testid="order-form-nip" /></div>
+        <div className="space-y-2"><Label htmlFor="o-contact">Osoba kontaktowa *</Label><Input id="o-contact" required autoComplete="name" value={form.contact_name} onChange={set("contact_name")} data-testid="order-form-contact-name" /></div>
+        <div className="space-y-2"><Label htmlFor="o-email">E-mail *</Label><Input id="o-email" type="email" required autoComplete="email" value={form.email} onChange={set("email")} data-testid="order-form-email" /></div>
+        <div className="space-y-2"><Label htmlFor="o-phone">Telefon *</Label><Input id="o-phone" type="tel" required autoComplete="tel" pattern="[+0-9 ()\-]{9,}" title="Numer telefonu (min. 9 cyfr)" value={form.phone} onChange={set("phone")} data-testid="order-form-phone" /></div>
+        <div className="space-y-2"><Label htmlFor="o-address">Adres dostawy{cod ? " *" : ""}</Label><Input id="o-address" required={cod} autoComplete="street-address" value={form.address} onChange={set("address")} data-testid="order-form-address" /></div>
+        <div className="space-y-2 sm:col-span-2"><Label htmlFor="o-brief">Brief: opisz firmę, kolory, co ma się znaleźć na stronie</Label><Textarea id="o-brief" rows={4} value={form.brief} onChange={set("brief")} data-testid="order-form-notes" /></div>
       </fieldset>
       <fieldset className="rounded-xl border border-slate-800 bg-card p-6">
         <legend className="px-2 font-heading font-semibold">Metoda płatności</legend>
@@ -119,8 +161,41 @@ function OrderForm({ pkg }: { pkg: Package }) {
           })}
         </div>
       </fieldset>
-      <Button type="submit" size="lg" className="w-full" disabled={m.isPending} data-testid="order-form-submit">
-        <Banknote className="size-4" /> {m.isPending ? "Składanie zamówienia…" : `Zamawiam za ${formatPLN(pkg.price)}`}
+
+      {/* Pre-order summary shown right before the button (art. 17 ust. 1 u.p.k.) */}
+      <section className="space-y-2 rounded-xl border border-slate-800 bg-card p-6 text-sm" data-testid="order-summary-before-submit">
+        <p className="font-heading text-base font-semibold">Podsumowanie</p>
+        <p className="text-slate-300">{pkg.name}: {pkg.subtitle}</p>
+        <p className="text-slate-400">Cena: <span className="text-white">{formatPLN(grossOf(pkg.price))} brutto</span> ({netNote(pkg.price)}), płatność jednorazowa.</p>
+        {cod && PRICING.codFeeGross > 0 && <p className="text-slate-400">Opłata za pobranie: {formatPLN(PRICING.codFeeGross)}</p>}
+        <p className="text-slate-400">Dostawa: {PRICING.deliveryInfo}</p>
+        <p className="text-slate-400">Termin realizacji: {SERVICE.leadTime}</p>
+        <p className="text-slate-400">Hosting: 12 miesięcy w cenie; później: {SERVICE.hostingAfterFreePeriod}</p>
+        <p className="pt-2 text-base text-white">Razem do zapłaty: <span className="font-heading text-xl font-bold" data-testid="order-total-gross">{formatPLN(total)}</span> brutto</p>
+      </section>
+
+      <fieldset className="space-y-4 rounded-xl border border-slate-800 bg-card p-6">
+        <legend className="px-2 font-heading font-semibold">Zgody i oświadczenia</legend>
+        <ConsentRow id="c-terms" checked={acceptTerms} onChange={setAcceptTerms} tid="order-consent-terms">
+          * Akceptuję <Link to="/regulamin" target="_blank" className="text-sky-400 underline">regulamin</Link> (wersja {SERVICE.termsVersion}) i
+          zapoznałem/-am się z <Link to="/polityka-prywatnosci" target="_blank" className="text-sky-400 underline">polityką prywatności</Link>.
+        </ConsentRow>
+        <ConsentRow id="c-early" checked={earlyStart} onChange={setEarlyStart} tid="order-consent-early-start">
+          Żądam rozpoczęcia realizacji usługi przed upływem 14-dniowego terminu na odstąpienie od umowy. Przyjmuję do
+          wiadomości, że po pełnym wykonaniu usługi utracę prawo odstąpienia od umowy, a w razie odstąpienia w trakcie
+          realizacji zapłacę za część usługi wykonaną do tego czasu.{" "}
+          <span className="text-slate-500">(Opcjonalne. Bez tej zgody zaczniemy po 14 dniach. Dotyczy konsumentów i przedsiębiorców na prawach konsumenta.)</span>
+        </ConsentRow>
+        <p className="flex items-start gap-2 text-xs text-slate-500">
+          <ShieldCheck className="mt-0.5 size-4 shrink-0" />
+          Sprzedawca: {COMPANY.legalName}, NIP {COMPANY.nip}. Informacje o prawie odstąpienia i wzór formularza znajdziesz
+          w <Link to="/regulamin#odstapienie" target="_blank" className="underline">regulaminie</Link>.
+        </p>
+      </fieldset>
+
+      <Button type="submit" size="lg" className="h-auto w-full flex-col gap-0.5 py-3" disabled={m.isPending} data-testid="order-form-submit">
+        <span className="text-base font-semibold">{m.isPending ? "Składanie zamówienia…" : "Zamówienie z obowiązkiem zapłaty"}</span>
+        {!m.isPending && <span className="text-xs font-normal opacity-80">{formatPLN(total)} brutto</span>}
       </Button>
     </form>
   );
@@ -162,15 +237,19 @@ export default function Checkout() {
                 <ul className="mt-4 space-y-1.5 text-sm text-slate-300">
                   {pkg.features.map((f) => <li key={f}>· {f}</li>)}
                 </ul>
-                <div className="mt-6 flex items-end justify-between border-t border-slate-800 pt-4">
-                  <span className="text-slate-400">Do zapłaty</span>
-                  <span className="font-heading text-3xl font-bold" data-testid="checkout-total">{formatPLN(pkg.price)}</span>
+                <div className="mt-6 border-t border-slate-800 pt-4">
+                  <div className="flex items-end justify-between">
+                    <span className="text-slate-400">Cena brutto</span>
+                    <span className="font-heading text-3xl font-bold" data-testid="checkout-total">{formatPLN(grossOf(pkg.price))}</span>
+                  </div>
+                  <p className="mt-1 text-right text-xs text-slate-500">{netNote(pkg.price)}</p>
                 </div>
               </div>
             </motion.aside>
           )}
         </AnimatePresence>
       </div>
+      <SiteFooter />
     </div>
   );
 }

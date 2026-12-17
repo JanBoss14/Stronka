@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ClerkProvider, useAuth } from "@clerk/react";
 import { dark } from "@clerk/ui/themes";
@@ -25,25 +25,38 @@ interface ClerkConfig {
   proxy_url: string;
 }
 
+// Build-time key skips the /api/clerk/config round trip entirely.
+const ENV_KEY = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY as string | undefined;
+const ENV_PROXY = import.meta.env.VITE_CLERK_PROXY_URL as string | undefined;
+
+// Registers the token getter and wipes cached account data when the session changes.
+// It no longer gates rendering: public pages show immediately, and Clerk-dependent UI
+// (<Show>, <UserButton>, signed-in queries) appears once Clerk has loaded. Parent layout
+// effects run before children's passive effects, so the token getter is in place before
+// any signed-in query fires.
 function AuthBridge({ children }: { children: React.ReactNode }) {
   const { isLoaded, sessionId, getToken, signOut } = useAuth();
-  const [readySession, setReadySession] = useState<typeof sessionId>();
+  const lastSession = useRef<typeof sessionId>(undefined);
+  useLayoutEffect(() => {
+    configureAuthSession({ getToken, signOut: (redirectUrl) => signOut({ redirectUrl }) });
+  }, [getToken, signOut]);
   useLayoutEffect(() => {
     if (!isLoaded) return;
-    configureAuthSession({ getToken, signOut: (redirectUrl) => signOut({ redirectUrl }) });
-    if (readySession === sessionId) return;
-    if (readySession !== undefined) beginSession();
-    setReadySession(sessionId);
-  }, [isLoaded, sessionId, readySession, getToken, signOut]);
-  return isLoaded && sessionId !== undefined && readySession === sessionId ? <>{children}</> : null;
+    if (lastSession.current !== undefined && lastSession.current !== sessionId) beginSession();
+    lastSession.current = sessionId;
+  }, [isLoaded, sessionId]);
+  return <>{children}</>;
 }
 
 export default function ClerkAuthProvider({ children }: { children: React.ReactNode }) {
   const navigate = useNavigate();
-  const [config, setConfig] = useState<ClerkConfig | null>(null);
+  const [config, setConfig] = useState<ClerkConfig | null>(
+    ENV_KEY ? { enabled: true, publishable_key: ENV_KEY, proxy_url: ENV_PROXY ?? "" } : null,
+  );
   const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
+    if (config) return;
     let cancelled = false;
     const load = async (attempt = 0) => {
       try {
@@ -63,10 +76,10 @@ export default function ClerkAuthProvider({ children }: { children: React.ReactN
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [config]);
 
   if (unavailable)
-    return <p style={{ padding: 24 }}>Logowanie jest chwilowo niedostępne. Odśwież stronę, aby spróbować ponownie.</p>;
+    return <p style={{ padding: 24 }}>Serwis jest chwilowo niedostępny. Odśwież stronę, aby spróbować ponownie.</p>;
   if (!config) return null;
   return (
     <ClerkProvider
