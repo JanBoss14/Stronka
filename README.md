@@ -7,6 +7,8 @@ Sklep z pakietami microstron / wizytówek NFC (Start, Biznes, Premium), z kontem
 
 - `frontend/` — React 19 + TypeScript + Vite + Tailwind 4 + shadcn (Base UI), TanStack Query, Clerk.
 - Backend (FastAPI, prefiks `/api`) **nie jest w tym repozytorium** — patrz niżej.
+- `docs/audyt-ux-bezpieczenstwo.md` — ocena UX, copy i bezpieczeństwa.
+- `docs/audyt-prawny.md` — audyt zgodności prawnej (stan na 17.12.2026).
 
 ## Pochodzenie kodu
 
